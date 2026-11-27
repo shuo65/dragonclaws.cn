@@ -1,0 +1,13 @@
+# 误拷入站点根目录的 Git 内部文件（2026-11-27 清理，勿再提交）
+/objects/
+/refs/
+/logs/
+/hooks/
+/lost-found/
+/info/
+
+# 系统与编辑器杂项
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.tmp

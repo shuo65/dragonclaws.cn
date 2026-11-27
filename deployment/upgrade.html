@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenClaw 版本升级指南 - 龙爪中国网</title>
+    <link href="../assets/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" onerror="this.onerror=null;this.href='https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css'">
+    <style>
+/* Dark Mode */
+:root {
+  --bg-color: #F5F7FA;
+  --text-color: #212529;
+  --muted-color: #6c757d;
+  --card-bg: #ffffff;
+  --link-color: #0d6efd;
+  --border-color: #dee2e6;
+  --primary-color: #2A5CAA;
+}
+
+[data-bs-theme="dark"] {
+  --bg-color: #121212;
+  --text-color: #f5f5f5;
+  --muted-color: #b0b0b0;
+  --card-bg: #1e1e1e;
+  --link-color: #8ab4f8;
+  --border-color: #333333;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-bs-theme="light"]) {
+    --bg-color: #121212;
+    --text-color: #f5f5f5;
+    --muted-color: #b0b0b0;
+    --card-bg: #1e1e1e;
+    --link-color: #8ab4f8;
+    --border-color: #333333;
+  }
+}
+
+body { background: var(--bg-color); color: var(--text-color); }
+.navbar { background: var(--primary-color) !important; }
+.navbar-brand { color: white !important; }
+.nav-link { color: rgba(255,255,255,0.85) !important; }
+.nav-link:hover { color: white !important; }
+.section-title { border-left: 4px solid #FF6B35; padding-left: 1rem; margin: 2.5rem 0 1.5rem; color: var(--primary-color); font-weight: 600; }
+.card-custom { background: var(--card-bg); border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08); height: 100%; border: 1px solid var(--border-color); }
+.text-muted { color: var(--muted-color) !important; }
+a { color: var(--link-color); }
+pre { background: #1e1e1e; color: #d4d4d4; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+code { color: #ce9178; }
+.alert-warning { background: #fff3cd; border: 1px solid #ffc107; }
+.alert-danger { background: #f8d7da; border: 1px solid #f5c2c7; }
+.alert-success { background: #d1e7dd; border: 1px solid #badbcc; }
+
+[data-bs-theme="dark"] .alert-warning { background: #332b00; border-color: #665200; color: #ffecb5; }
+[data-bs-theme="dark"] .alert-danger { background: #2c0b0e; border-color: #58151c; color: #ea868f; }
+[data-bs-theme="dark"] .alert-success { background: #0a2312; border-color: #0f5132; color: #75b798; }
+[data-bs-theme="dark"] pre { background: #2d2d2d; }
+</style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="../index.html">
+                <span>🐉</span>龙爪中国网
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="../index.html">首页</a></li>
+                    <li class="nav-item"><a class="nav-link" href="../ecosystem/ecosystem-index.html">站点矩阵</a></li>
+                    <li class="nav-item"><a class="nav-link" href="../versions/versions-index.html">版本展示</a></li>
+                    <li class="nav-item"><a class="nav-link" href="../history/history-index.html">发展史</a></li>
+                    <li class="nav-item"><a class="nav-link" href="../deployment/deployment-index.html">部署经验</a></li>
+                    <li class="nav-item"><a class="nav-link" href="../faq/faq-index.html">常见问题</a></li>
+                    <li class="nav-item"><a class="nav-link" href="../projects/projects-index.html">项目实例</a></li>
+                    <li class="nav-item"><a class="nav-link" href="../quickstart/quickstart-index.html">常用指令</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mt-3">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="../index.html">首页</a></li>
+                <li class="breadcrumb-item"><a href="../deployment/deployment-index.html">部署经验</a></li>
+                <li class="breadcrumb-item active" aria-current="page">版本升级指南</li>
+            </ol>
+        </nav>
+
+        <!-- Header -->
+        <h1 class="section-title">🔄 OpenClaw 版本升级指南</h1>
+        <p class="text-muted mb-4">从 v2026.4.22 升级到最新版 v2026.5.x 的完整流程，包含备份、清理、升级、验证等步骤</p>
+
+        <!-- 目录 -->
+        <div class="card-custom mb-4">
+            <h5 class="mb-0">📋 目录</h5>
+            <ul class="list-group list-group-flush mt-3">
+                <li class="list-group-item"><a href="#backup">1. 升级前准备 - 备份数据</a></li>
+                <li class="list-group-item"><a href="#cleanup">2. 清理磁盘空间</a></li>
+                <li class="list-group-item"><a href="#stop">3. 停止网关</a></li>
+                <li class="list-group-item"><a href="#upgrade">4. 执行升级</a></li>
+                <li class="list-group-item"><a href="#post">5. 升级后处理</a></li>
+                <li class="list-group-item"><a href="#cleanup-after">6. 清理冗余（可选）</a></li>
+                <li class="list-group-item"><a href="#faq">7. 常见问题</a></li>
+            </ul>
+        </div>
+
+        <!-- 1. 备份数据 -->
+        <h2 id="backup" class="section-title">📦 1. 升级前准备 - 备份数据</h2>
+        
+        <div class="alert alert-warning">
+            <strong>⚠️ 重要：</strong>本指南针对的是存在"中文用户名路径"问题的特殊用户（通过将数据放在 D 盘并创建文件夹联接（junction）来解决编码问题）。如果你的用户名是英文且没有使用 D 盘联接，请直接备份 <code>~/.openclaw</code> 目录。
+        </div>
+
+        <h4>1.1 备份数据（中文路径用户）</h4>
+        <p class="text-muted">如果你使用 D 盘联接方案（解决中文用户名编码问题），备份命令如下：</p>
+        <pre><code># PowerShell 命令
+Copy-Item -Recurse -Force "D:\OpenClaw" "D:\OpenClaw.backup-$(Get-Date -Format 'yyyyMMdd-HHmmss')"</code></pre>
+        <p class="text-muted">这个备份包含了你的所有配置、工作区、记忆、技能、插件等，是最重要的。</p>
+
+        <h4>1.1 备份数据（标准用户）</h4>
+        <p class="text-muted">如果你的用户名是英文且没有使用 D 盘联接，直接备份 <code>~/.openclaw</code> 目录：</p>
+        <pre><code># PowerShell 命令
+Copy-Item -Recurse -Force "$env:USERPROFILE\.openclaw" "$env:USERPROFILE\.openclaw.backup-$(Get-Date -Format 'yyyyMMdd-HHmmss')"</code></pre>
+
+        <h4>1.2 可选：备份 npm 全局包列表</h4>
+        <pre><code># 记录已安装的全局包列表，以便重装后恢复
+npm list -g --depth=0 > "$env:USERPROFILE\.openclaw\npm-global-list.txt"</code></pre>
+        <p class="text-muted">这个文件记录了你的全局 npm 包，不是数据本身，仅用于参考。</p>
+
+        <!-- 2. 清理磁盘空间 -->
+        <h2 id="cleanup" class="section-title">🧹 2. 清理磁盘空间</h2>
+        
+        <div class="alert alert-danger">
+            <strong>⚠️ 注意：</strong>如果遇到 <code>ENOSPC: no space left on device</code> 错误，说明 C 盘满了，需要先清理。
+        </div>
+
+        <pre><code># 1. 清理 npm 缓存（非常重要）
+npm cache clean --force
+
+# 2. 删除旧的 OpenClaw 日志
+# 中文路径用户（使用 D 盘联接）：
+Remove-Item -Recurse -Force "D:\OpenClaw\logs\*.log" -ErrorAction SilentlyContinue
+# 标准用户：
+Remove-Item -Recurse -Force "$env:USERPROFILE\.openclaw\logs\*.log" -ErrorAction SilentlyContinue
+
+# 3. 清空 Windows 临时文件夹
+cleanmgr /d C:</code></pre>
+        <p class="text-muted">建议 C 盘至少保留 2GB 剩余空间。</p>
+
+        <h4>进阶：更改 npm 缓存目录到 D 盘</h4>
+        <pre><code># 创建 D 盘的 npm 缓存目录
+mkdir D:\npm-cache -Force
+
+# 设置 npm 使用 D 盘的缓存
+npm config set cache D:\npm-cache</code></pre>
+
+        <!-- 3. 停止网关 -->
+        <h2 id="stop" class="section-title">🛑 3. 停止网关</h2>
+        <pre><code>taskkill /F /IM node.exe</code></pre>
+        <p class="text-muted">或者使用 <code>openclaw gateway stop</code></p>
+
+        <!-- 4. 执行升级 -->
+        <h2 id="upgrade" class="section-title">🚀 4. 执行升级</h2>
+
+        <h4>方法一：使用 npm 更新（推荐）</h4>
+        <pre><code># 确保使用国内镜像源
+npm config set registry https://registry.npmmirror.com
+
+# 更新汉化版
+npm update -g @qingchencloud/openclaw-zh</code></pre>
+
+        <h4>方法二：强制重装（解决残留文件问题）</h4>
+        <pre><code>npm install -g @qingchencloud/openclaw-zh@latest --force</code></pre>
+
+        <!-- 5. 升级后处理 -->
+        <h2 id="post" class="section-title">🔧 5. 升级后处理</h2>
+
+        <div class="alert alert-success">
+            <strong>✅ 重要：</strong>升级后务必运行 doctor --fix 修复配置！
+        </div>
+
+        <h4>5.1 运行自动修复</h4>
+        <pre><code># 使用完整路径运行 doctor
+node "C:\Program Files\nodejs\node_modules\@qingchencloud\openclaw-zh\dist\index.js" doctor --fix</code></pre>
+
+        <h4>5.2 启动网关</h4>
+        <pre><code># 使用 VBS 脚本启动（如果你之前有设置）
+node "D:\OpenClaw\start_gateway.vbs"
+
+# 或者手动启动
+node "C:\Program Files\nodejs\node_modules\@qingchencloud\openclaw-zh\dist\index.js" gateway run --allow-unconfigured</code></pre>
+
+        <h4>5.3 验证功能</h4>
+        <p class="text-muted">在飞书或微信中发送一条测试消息，确认机器人正常回复。</p>
+
+        <!-- 6. 清理冗余 -->
+        <h2 id="cleanup-after" class="section-title">🗑️ 6. 清理冗余（升级后可选）</h2>
+        
+        <pre><code># 删除旧备份（确认新版本稳定后）
+Get-ChildItem D:\ -Directory -Filter "OpenClaw.backup-*" | Remove-Item -Recurse -Force
+
+# 清理 npm 缓存
+npm cache clean --force</code></pre>
+
+        <!-- 7. 常见问题 -->
+        <h2 id="faq" class="section-title">❓ 7. 常见问题</h2>
+
+        <div class="accordion" id="faqAccordion">
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                        openclaw 命令找不到怎么办？
+                    </button>
+                </h3>
+                <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        使用完整 node 路径调用，或者将 <code>C:\Users\张硕\AppData\Roaming\npm</code> 加入系统 PATH。
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                        升级后仪表盘 token 不匹配？
+                    </button>
+                </h3>
+                <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        运行 <code>doctor --fix</code> 重新生成令牌，或手动更新 <code>gateway.auth.token</code>。
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                        飞书/微信机器人无响应？
+                    </button>
+                </h3>
+                <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        检查网络，重新配对。运行 <code>openclaw pairing list</code> 查看状态。
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                        磁盘空间仍然不足？
+                    </button>
+                </h3>
+                <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        迁移 npm 全局包到 D 盘：<code>npm config set prefix D:\npm-global</code>，并修改 PATH。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 版本信息 -->
+        <div class="card-custom mt-4">
+            <h5>📌 版本信息</h5>
+            <p class="text-muted mb-1"><strong>指南版本：</strong>2026-05-09</p>
+            <p class="text-muted mb-1"><strong>适用版本：</strong>OpenClaw-zh v2026.4.22 及以上</p>
+            <p class="text-muted mb-0"><strong>来源：</strong>基于 DeepSeek 升级指南整理</p>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-1">🐉 龙爪中国网 - OpenClaw 中文社区</p>
+            <p class="mb-0 small text-muted">© 2026 DragonClaws. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
