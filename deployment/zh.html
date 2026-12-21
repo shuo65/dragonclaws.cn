@@ -1,89 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
 
-</div>
-</nav>
-<main class="container py-4" style="margin-top: 5rem;">
-<div class="container">
-<h1 class="mb-4">🇨🇳 OpenClaw-zh 部署指南</h1>
-<div class="row g-4">
-<div class="col-12">
-<div class="card">
-<div class="card-header bg-primary text-white">
-<h5 class="mb-0">📋 目录</h5>
-</div>
-<ul class="list-group list-group-flush">
-<li class="list-group-item"><a href="#prep">1. 环境准备</a></li>
-<li class="list-group-item"><a href="#install">2. 安装OpenClaw-CN（汉化版）</a></li>
-<li class="list-group-item"><a href="#init">3. 初始化配置向导</a></li>
-<li class="list-group-item"><a href="#chinese">4. 解决中文用户名导致的编码问题</a></li>
-<li class="list-group-item"><a href="#model">5. 免费模型配置（硅基流动）</a></li>
-<li class="list-group-item"><a href="#skills">6. 核心功能与技能</a></li>
-<li class="list-group-item"><a href="#multiagent">7. 多Agent协同配置（进阶）</a></li>
-<li class="list-group-item"><a href="#mobile">8. 手机远程访问</a></li>
-<li class="list-group-item"><a href="#commands">9. 常用命令速查</a></li>
-<li class="list-group-item"><a href="#faq">10. 常见问题与解决方案</a></li>
-</ul>
-</div>
-</div>
-<div class="col-12">
-<h2 id="prep">📦 1. 环境准备</h2>
-<p>在安装 OpenClaw-CN 之前，需要确保系统满足以下要求：</p>
-<ul>
-<li><strong>操作系统：</strong> Windows 10/11（推荐），macOS，Linux</li>
-<li><strong>Node.js：</strong> v18 或更高版本</li>
-<li><strong>内存：</strong> 至少 8GB RAM（推荐 16GB）</li>
-<li><strong>网络：</strong> 需要访问 GitHub 和模型API</li>
-</ul>
-</div>
-<div class="col-12">
-<h2 id="install">💻 2. 安装OpenClaw-CN（汉化版）</h2>
-<pre class="bg-dark text-light p-3 rounded"><code>npm install -g @openclaw/zh</code></pre>
-<p>或使用一键安装脚本：</p>
-<pre class="bg-dark text-light p-3 rounded"><code>curl -sL https://get.openclaw.cn/zh | bash</code></pre>
-</div>
-<div class="col-12">
-<h2 id="init">⚙️ 3. 初始化配置向导</h2>
-<p>运行初始化命令，按照提示完成配置：</p>
-<pre class="bg-dark text-light p-3 rounded"><code>openclaw init</code></pre>
-</div>
-<div class="col-12">
-<h2 id="chinese">🐛 4. 解决中文用户名导致的编码问题</h2>
-<div class="alert alert-warning">
-<strong>常见问题：</strong> Windows 用户名含中文导致网关闪退
-</div>
-<p>解决方案：修改 OpenClaw 数据目录到无中文路径</p>
-<pre class="bg-dark text-light p-3 rounded"><code>set OPENCLAW_DATA=D:\openclaw-data</code></pre>
-</div>
-<div class="col-12">
-<h2 id="model">🤖 5. 免费模型配置（硅基流动）</h2>
-<p>推荐使用硅基流动（SiliconFlow）的免费模型：</p>
-<ol>
-<li>访问 <a href="https://cloud.siliconflow.cn" target="_blank">硅基流动官网</a></li>
-<li>注册账号并获取 API Key</li>
-<li>在配置文件中添加模型</li>
-</ol>
-</div>
-<div class="col-12">
-<h2 id="commands">⌨️ 常用命令速查</h2>
-<table class="table table-striped">
-<tr><th>命令</th><th>说明</th></tr>
-<tr><td><code>openclaw gateway start</code></td><td>启动网关</td></tr>
-<tr><td><code>openclaw gateway stop</code></td><td>停止网关</td></tr>
-<tr><td><code>openclaw status</code></td><td>查看状态</td></tr>
-<tr><td><code>openclaw models list</code></td><td>列出模型</td></tr>
-</table>
-</div>
-<div class="col-12 mt-4">
-<a href="deployment-index.html" class="btn btn-outline-primary">← 返回部署经验</a>
-</div>
-</div>
-</div>
+        <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenClaw-zh 中文版部署 | 龙爪中国网</title>
+    <meta name="description" content="OpenClaw-zh 中文版部署入口：汉化分支说明、部署教程、版本收录与常见问题导航。">
+    <link rel="canonical" href="https://www.dragonclaws.cn/deployment/zh/">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="theme-color" content="#2A5CAA">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐉</text></svg>">
+    <script>(function(){try{var t=localStorage.getItem('theme');var d;if(t==='dark'){d=true}else if(t==='light'){d=false}else{d=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches}document.documentElement.setAttribute('data-bs-theme',d?'dark':'light')}catch(e){}})();</script>
+        <link href="../assets/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" onerror="this.onerror=null;this.href='https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css'">
+    <link href="../assets/css/common.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="../index.html"><span>🐉</span>龙爪中国网</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="切换导航菜单">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link" href="../index.html">首页</a></li>
+            <li class="nav-item"><a class="nav-link" href="../showcase/index.html">作品展示</a></li>
+            <li class="nav-item"><a class="nav-link" href="../tools/index.html">智能体工具</a></li>
+            <li class="nav-item"><a class="nav-link" href="../projects/projects-index.html">项目实例</a></li>
+            <li class="nav-item"><a class="nav-link" href="../faq/faq-index.html">常见问题</a></li>
+            <li class="nav-item"><a class="nav-link active" aria-current="page" href="../openclaw/index.html">OpenClaw 专区</a></li>
+            <li class="nav-item"><a class="nav-link" href="../ecosystem/ecosystem-index.html">站点矩阵</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+<main class="container py-4">
+  <div class="row g-4">
+    <div class="col-12">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="../index.html">首页</a></li>
+          <li class="breadcrumb-item"><a href="deployment-index.html">部署经验</a></li>
+          <li class="breadcrumb-item active" aria-current="page">OpenClaw-zh 中文版部署</li>
+        </ol>
+      </nav>
+      <h1 class="mb-3">OpenClaw-zh 中文版部署</h1>
+      <p class="text-muted">OpenClaw-zh 为中文汉化分支，本页整理中文版的部署入口、版本收录与注意事项导航。</p>
+      <div class="alert alert-warning">
+        <strong>说明：</strong>本站为个人整理站，具体安装命令与版本要求以官方仓库和官方文档为准；下列教程按国内网络环境整理，供参考。
+      </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6">
+      <div class="card-custom h-100">
+        <h4 class="text-primary mb-2">完整部署教程</h4>
+        <p class="text-muted mb-3">社区汉化版离线部署：环境准备、国内镜像、初始化向导、中文路径编码处理与免费模型配置。</p>
+        <a href="cn.html" class="btn btn-outline-primary btn-sm">查看教程</a>
+      </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+      <div class="card-custom h-100">
+        <h4 class="text-primary mb-2">版本与中文发行</h4>
+        <p class="text-muted mb-3">中文版、社区版与历史版本的收录索引，核对可用版本与更新时间。</p>
+        <a href="../versions/versions-index.html" class="btn btn-outline-primary btn-sm">查看收录</a>
+      </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+      <div class="card-custom h-100">
+        <h4 class="text-primary mb-2">常见问题</h4>
+        <p class="text-muted mb-3">网关、网络连接、模型配置、内存占用与插件故障的排查入口。</p>
+        <a href="../faq/faq-index.html" class="btn btn-outline-primary btn-sm">进入 FAQ</a>
+      </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+      <div class="card-custom h-100">
+        <h4 class="text-primary mb-2">国内镜像源</h4>
+        <p class="text-muted mb-3">配置国内镜像加速依赖安装与模型下载，缓解网络超时问题。</p>
+        <a href="mirror.html" class="btn btn-outline-primary btn-sm">镜像配置</a>
+      </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+      <div class="card-custom h-100">
+        <h4 class="text-primary mb-2">发展史</h4>
+        <p class="text-muted mb-3">项目历程、重要版本与演进脉络，了解各分支定位。</p>
+        <a href="../history/history-index.html" class="btn btn-outline-primary btn-sm">查看历史</a>
+      </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+      <div class="card-custom h-100">
+        <h4 class="text-primary mb-2">升级与迁移</h4>
+        <p class="text-muted mb-3">版本升级步骤、配置备份与迁移注意事项，避免升级失败。</p>
+        <a href="upgrade.html" class="btn btn-outline-primary btn-sm">升级指南</a>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card-custom">
+        <h4>部署前注意事项</h4>
+        <ul>
+          <li>Windows 用户名含中文时，网关易出现路径乱码闪退；数据目录应指向英文路径（详见部署教程的中文路径处理小节）。</li>
+          <li>模型优先选择带免费额度的条目，注意避开收费前缀模型，避免产生额外费用。</li>
+          <li>安装前请确认 Node.js、Git 等运行环境版本满足官方要求。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <a href="deployment-index.html" class="btn btn-outline-primary">← 返回部署经验汇总</a>
+    </div>
+  </div>
 </main>
-<footer class="text-center py-4 mt-5" style="background: var(--card-bg); border-top: 1px solid var(--border-color);">
-<div class="container">
-<p class="mb-0 text-muted">© 2026 龙爪中国网 | <a href="../index.html">返回首页</a></p>
-<p class="mb-0 very-small text-muted">（所有域名出售中）</p>
-</div>
-</footer>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
+
+<footer class="site-footer">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-md-6 mb-3 mb-md-0">
+          <h6 class="mb-1">🐉 龙爪中国网</h6>
+          <p class="small mb-0 text-muted">AI 智能体工具与实践 · 非官方个人站</p>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <h6 class="mb-2">友情链接</h6>
+          <p class="footer-links mb-1">
+            <a href="../index.html">龙爪中国网</a> |
+            <a href="https://www.hotclaw.top" target="_blank" rel="noopener">热门Claw</a> |
+            <a href="https://www.freemodel.shop" target="_blank" rel="noopener">免费模型商店</a> |
+            <a href="https://www.clawhealth.icu" target="_blank" rel="noopener">健康监护</a> |
+            <a href="https://www.fastclaw.love" target="_blank" rel="noopener">快爪爱</a>
+          </p>
+          <small class="text-muted footer-contact">📧 <a href="mailto:shuo65@qq.com">shuo65@qq.com</a>（所有域名出售中）</small>
+          <div class="mt-2">
+            <small class="text-muted">🔍 <a href="https://www.google.com/search?q=site:dragonclaws.cn" target="_blank" rel="noopener" class="me-2">Google 收录</a><a href="https://www.baidu.com/s?wd=site:dragonclaws.cn" target="_blank" rel="noopener">百度收录</a></small>
+          </div>
+          <div class="mt-2" id="site-counter" data-prefix="../"></div>
+        </div>
+      </div>
+      <hr class="my-3">
+      <p class="text-center small mb-0 js-year">© 2026 龙爪中国网. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <button id="backToTop" class="back-to-top" aria-label="返回顶部">↑</button>
+  <button id="darkModeToggle" class="dark-mode-toggle" aria-label="切换亮色/暗色模式"><span id="darkModeIcon">🌙</span></button>
+    <script defer src="../assets/js/bootstrap.bundle.min.js"></script>
+<script defer src="../assets/js/main.js"></script>
+  </body>
 </html>
