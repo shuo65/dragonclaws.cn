@@ -108,6 +108,19 @@
     }
   };
 
+  /* ---------- 访问计数兜底：第三方脚本失败时显示 — ---------- */
+  function initCounter() {
+    var ids = ['busuanzi_today_uv', 'busuanzi_today_pv', 'busuanzi_site_uv', 'busuanzi_site_pv'];
+    var spans = ids.map(function (id) { return document.getElementById(id); }).filter(Boolean);
+    if (!spans.length) return;
+    setTimeout(function () {
+      spans.forEach(function (el) {
+        var t = (el.textContent || '').trim();
+        if (!t || t === '加载中...' || t === 'NaN' || t.indexOf('禁用') !== -1) el.textContent = '—';
+      });
+    }, 6000);
+  }
+
   /* ---------- 页脚年份 ---------- */
   function initYear() {
     var el = document.querySelector('footer.site-footer .js-year, footer p.text-center.small');
@@ -118,6 +131,7 @@
     initTheme();
     initScroll();
     initYear();
+    initCounter();
   }
 
   if (document.readyState === 'loading') {
