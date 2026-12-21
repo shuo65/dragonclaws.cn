@@ -118,7 +118,7 @@
       '<span class="badge bg-warning text-dark">' + esc(w.version) + '</span>' +
       '</div>' +
       '<h1 class="sc-detail-title">' + esc(w.title) + '</h1>' +
-      '<p class="sc-detail-desc">' + esc(w.description || w.tagline) + '</p>' +
+      '<p class="sc-detail-desc">' + esc(w.description || w.tagline).replace(/\n/g, '<br>') + '</p>' +
       authorBlock(w) +
       versionList(w) +
       '<div class="sc-share-row">' +
