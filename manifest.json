@@ -1,10 +1,10 @@
 {
-  "name": "龙爪中国 - OpenClaw汉化版",
-  "short_name": "龙爪中国",
-  "description": "OpenClaw汉化版官方展示平台",
+  "name": "龙爪中国网 - AI 智能体工具与实践",
+  "short_name": "龙爪中国网",
+  "description": "AI 智能体工具分类整理与部署、上手、项目实践记录。",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F5F7FA",
+  "background_color": "#F4F7FB",
   "theme_color": "#2A5CAA",
   "icons": [
     {

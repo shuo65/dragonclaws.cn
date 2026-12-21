@@ -1,0 +1,128 @@
+/* 龙爪中国网 · 公共脚本：主题切换 / 返回顶部 / 导航显隐 / 复制命令 / 年份
+   纯前端、无外部依赖；元素缺失时静默降级 */
+(function () {
+  'use strict';
+
+  /* ---------- 主题切换（亮色 ⇄ 暗色直接翻转；手动选择存本地，未存回退系统） ---------- */
+  var root = document.documentElement;
+
+  function currentIsDark() {
+    return root.getAttribute('data-bs-theme') === 'dark';
+  }
+
+  function applyTheme(isDark) {
+    root.setAttribute('data-bs-theme', isDark ? 'dark' : 'light');
+    var icon = document.getElementById('darkModeIcon');
+    var btn = document.getElementById('darkModeToggle');
+    if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+    if (btn) {
+      btn.setAttribute('title', isDark ? '当前暗色，点击切换亮色' : '当前亮色，点击切换暗色');
+      btn.classList.add('visible');
+    }
+  }
+
+  function initTheme() {
+    var saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (e) {}
+    var dark;
+    if (saved === 'dark') dark = true;
+    else if (saved === 'light') dark = false;
+    else dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(dark);
+
+    var toggle = document.getElementById('darkModeToggle');
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        var next = !currentIsDark();
+        try { localStorage.setItem('theme', next ? 'dark' : 'light'); } catch (e) {}
+        applyTheme(next);
+      });
+    }
+  }
+
+  /* ---------- 返回顶部 + 滚动显隐导航 ---------- */
+  function initScroll() {
+    var backBtn = document.getElementById('backToTop');
+    var navbar = document.querySelector('.navbar');
+    var lastY = 0;
+
+    window.addEventListener('scroll', function () {
+      var y = window.pageYOffset || document.documentElement.scrollTop;
+      if (backBtn) backBtn.classList.toggle('visible', y > 300);
+      if (navbar) {
+        if (y > lastY && y > 120) navbar.classList.add('navbar-hidden');
+        else navbar.classList.remove('navbar-hidden');
+      }
+      lastY = y;
+    }, { passive: true });
+
+    if (backBtn) {
+      backBtn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+  }
+
+  /* ---------- 命令复制：Clipboard API + execCommand 兜底 ---------- */
+  function showCopyState(btn, ok) {
+    var original = btn.textContent;
+    btn.textContent = ok ? '✓ 已复制' : '复制失败';
+    btn.style.background = ok ? '#198754' : '#dc3545';
+    setTimeout(function () {
+      btn.textContent = original;
+      btn.style.background = '';
+    }, 1500);
+  }
+
+  function fallbackCopy(btn, cmd) {
+    var ta = document.createElement('textarea');
+    ta.value = cmd;
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.width = '2em';
+    ta.style.height = '2em';
+    ta.style.padding = '0';
+    ta.style.border = 'none';
+    ta.style.outline = 'none';
+    ta.style.boxShadow = 'none';
+    ta.style.background = 'transparent';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      showCopyState(btn, document.execCommand('copy'));
+    } catch (e) {
+      showCopyState(btn, false);
+    }
+    document.body.removeChild(ta);
+  }
+
+  window.copyCmd = function (btn, cmd) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(cmd).then(function () {
+        showCopyState(btn, true);
+      }).catch(function () { fallbackCopy(btn, cmd); });
+    } else {
+      fallbackCopy(btn, cmd);
+    }
+  };
+
+  /* ---------- 页脚年份 ---------- */
+  function initYear() {
+    var el = document.querySelector('footer.site-footer .js-year, footer p.text-center.small');
+    if (el) el.textContent = '© ' + new Date().getFullYear() + ' 龙爪中国网. All rights reserved.';
+  }
+
+  function start() {
+    initTheme();
+    initScroll();
+    initYear();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();
