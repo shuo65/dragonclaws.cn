@@ -200,11 +200,9 @@
           const ctx = c.getContext('2d');
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, W, H);
-          ctx.fillStyle = '#2A5CAA';
-          ctx.fillRect(0, 0, W, 10);
           ctx.textAlign = 'center';
-          // 标题
-          ctx.fillStyle = '#1f202a';
+          // 标题（主蓝）
+          ctx.fillStyle = '#2A5CAA';
           titleLines.forEach(function (line, i) {
             ctx.font = 'bold 30px sans-serif';
             ctx.fillText(line, W / 2, pad + 30 + i * 38);
