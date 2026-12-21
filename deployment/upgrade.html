@@ -1,183 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    
-    
-    
-    
-    
-    
-        
-    
-    
-    
-    
-    
-        
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-
-    
-        
-    
-    
-
-
-
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-
-    
-    
-    
-    
-    
-        
-    
-    
-
-    
-    
-    
-    
-    
-        
-    
-    
-
-    
-    
-    
-    
-    
-        
-    
-    
-
-        
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-
         <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>版本升级指南 | 龙爪中国网</title>
@@ -195,7 +18,6 @@
     <script>(function(){try{var t=localStorage.getItem('theme');var d;if(t==='dark'){d=true}else if(t==='light'){d=false}else{d=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches}document.documentElement.setAttribute('data-bs-theme',d?'dark':'light')}catch(e){}})();</script>
         <link href="../assets/css/bootstrap.min.css" rel="stylesheet">
     <link href="../assets/css/common.css" rel="stylesheet">
-
 </head>
 <body>
     <!-- Navigation -->
@@ -250,7 +72,7 @@
 
         <!-- 1. 备份数据 -->
         <h2 id="backup" class="section-title">📦 1. 升级前准备 - 备份数据</h2>
-        
+
         <div class="alert alert-warning">
             <strong>⚠️ 重要：</strong>本指南针对的是存在"中文用户名路径"问题的特殊用户（通过将数据放在 D 盘并创建文件夹联接（junction）来解决编码问题）。如果你的用户名是英文且没有使用 D 盘联接，请直接备份 <code>~/.openclaw</code> 目录。
         </div>
@@ -273,7 +95,7 @@ npm list -g --depth=0 > "$env:USERPROFILE\.openclaw\npm-global-list.txt"</code><
 
         <!-- 2. 清理磁盘空间 -->
         <h2 id="cleanup" class="section-title">🧹 2. 清理磁盘空间</h2>
-        
+
         <div class="alert alert-danger">
             <strong>⚠️ 注意：</strong>如果遇到 <code>ENOSPC: no space left on device</code> 错误，说明 C 盘满了，需要先清理。
         </div>
@@ -339,7 +161,7 @@ node "C:\Program Files\nodejs\node_modules\@qingchencloud\openclaw-zh\dist\index
 
         <!-- 6. 清理冗余 -->
         <h2 id="cleanup-after" class="section-title">🗑️ 6. 清理冗余（升级后可选）</h2>
-        
+
         <pre><code># 删除旧备份（确认新版本稳定后）
 Get-ChildItem D:\ -Directory -Filter "OpenClaw.backup-*" | Remove-Item -Recurse -Force
 
@@ -444,68 +266,7 @@ npm cache clean --force</code></pre>
   <button id="backToTop" class="back-to-top" aria-label="返回顶部">↑</button>
   <button id="darkModeToggle" class="dark-mode-toggle" aria-label="切换亮色/暗色模式"><span id="darkModeIcon">🌙</span></button>
 
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-    
-    
-
-      
-
-      
-
-      
-
-      
-
-      
-
-      
-
-      
-
-      
-
-      
-
-      
-
 <script async src="https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js"></script>
-      
-
 
       <script defer src="../assets/js/bootstrap.bundle.min.js"></script>
 <script defer src="../assets/js/main.js"></script>

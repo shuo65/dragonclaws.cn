@@ -1,176 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    
-    
-    
-    
-  
-    
-        
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-
-    
-        
-    
-    
-
-
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-
-    
-    
-    
-    
-    
-        
-    
-    
-
-    
-    
-    
-    
-    
-        
-    
-    
-
-    
-    
-    
-    
-    
-        
-    
-    
-
-        
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-
         <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>常见问题 | 龙爪中国网</title>
@@ -188,7 +18,6 @@
     <script>(function(){try{var t=localStorage.getItem('theme');var d;if(t==='dark'){d=true}else if(t==='light'){d=false}else{d=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches}document.documentElement.setAttribute('data-bs-theme',d?'dark':'light')}catch(e){}})();</script>
         <link href="../assets/css/bootstrap.min.css" rel="stylesheet">
     <link href="../assets/css/common.css" rel="stylesheet">
-
 </head>
 <body>
     <!-- Navigation -->
@@ -228,7 +57,7 @@
 
         <!-- 问题卡片 -->
         <div class="row g-3">
-            <div class="col-12">
+            <div class="col-md-6">
                 <div class="solution-card">
                     <h4 class="solution-title">🦞 网关中文路径乱码闪退</h4>
                     <div class="solution-meta mb-2">
@@ -252,7 +81,7 @@ openclaw gateway ...</code></pre>
                 </div>
             </div>
 
-            <div class="col-12">
+            <div class="col-md-6">
                 <div class="solution-card">
                     <h4 class="solution-title">📶 网络连接失败</h4>
                     <div class="solution-meta mb-2">
@@ -270,25 +99,25 @@ openclaw gateway ...</code></pre>
                 </div>
             </div>
 
-            <div class="col-12">
+            <div class="col-md-6">
                 <div class="solution-card">
                     <h4 class="solution-title">🤖 模型配置错误</h4>
                     <div class="solution-meta mb-2">
                         <span class="badge bg-info">配置</span>
                     </div>
-                    <p><strong>问题</strong>：模型列表显示"有但不显示"或 API 400/401 错误。</p>
+                    <p><strong>问题</strong>：已配置的模型不出现在列表，或调用时报 API 400/401 错误。</p>
                     <p><strong>原因</strong>：<code>openclaw.json</code> 的 <code>models.providers</code> 和 <code>models.json</code> 必须同步更新。</p>
                     <a href="models.html" class="btn btn-outline-primary btn-sm mt-2">查看详细说明</a>
                 </div>
             </div>
-            <div class="col-12">
+            <div class="col-md-6">
                 <div class="solution-card">
                     <h4 class="solution-title">💾 内存占用过高</h4>
                     <div class="solution-meta mb-2">
                         <span class="badge bg-warning text-dark">性能</span>
                         <span class="badge bg-secondary">资源管理</span>
                     </div>
-                    <p><strong>问题</strong>：网关内存占用过高（如 623MB）导致系统卡顿。</p>
+                    <p><strong>问题</strong>：网关内存占用持续偏高，导致系统卡顿。</p>
                     <p><strong>原因</strong>：<code>agents.defaults.model.fallbacks</code> 配置了过多模型，导致预加载开销过大。</p>
                     <p><strong>解决方案</strong>：精简 fallbacks 列表，仅保留必需模型（如 1-2 个免费模型）。</p>
                     <a href="memory.html" class="btn btn-outline-primary btn-sm mt-2">查看详细说明</a>
@@ -331,61 +160,7 @@ openclaw gateway ...</code></pre>
   <button id="backToTop" class="back-to-top" aria-label="返回顶部">↑</button>
   <button id="darkModeToggle" class="dark-mode-toggle" aria-label="切换亮色/暗色模式"><span id="darkModeIcon">🌙</span></button>
 
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-    
-
-      
-
-      
-
-      
-
-      
-
-      
-
-      
-
-      
-
-      
-
-      
-
 <script async src="https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js"></script>
-      
-
 
       <script defer src="../assets/js/bootstrap.bundle.min.js"></script>
 <script defer src="../assets/js/main.js"></script>

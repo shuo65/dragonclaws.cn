@@ -1,180 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    
-    
-    
-        
-    
-    
-    
-    
-    
-        
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-
-    
-        
-    
-    
-
-
-
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-
-    
-    
-    
-    
-    
-        
-    
-    
-
-    
-    
-    
-    
-    
-        
-    
-    
-
-    
-    
-    
-    
-    
-        
-    
-    
-
-        
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-        
-    
-    
-
         <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>网关中文路径乱码闪退 | 龙爪中国网</title>
@@ -195,18 +21,12 @@
 <!-- Manifest (PWA) -->
     <link rel="manifest" href="../manifest.json">
     <!-- Smooth Scroll -->
-    
     <!-- Canonical URL -->
-    
     <!-- Favicon -->
-
     <!-- Theme Color -->
-    
     <!-- SEO Meta -->
-    
     <meta name="keywords" content="OpenClaw,常见问题,解决方案,网关,中文路径,乱码,闪退,部署教程">
     <meta name="author" content="龙爪中国网">
-    
     <!-- Open Graph -->
     <meta property="og:type" content="website">
         <meta property="og:title" content="网关中文路径乱码闪退 | 龙爪中国网">
@@ -214,12 +34,9 @@
     <meta property="og:site_name" content="龙爪中国网">
     <meta property="og:locale" content="zh_CN">
     <!-- Twitter Card -->
-    
     <meta name="twitter:url" content="https://www.dragonclaws.cn/faq/gateway/">
     <meta name="twitter:title" content="网关中文路径乱码闪退 | 龙爪中国网">
     <meta name="twitter:description" content="OpenClaw 网关中文路径乱码闪退问题的原因与解决方案。">
-    
-    
     <!-- FAQPage Structured Data -->
     <script type="application/ld+json">
     {
@@ -238,9 +55,6 @@
     }
     </script>
     <!-- Bootstrap 5 CSS -->
-    
-  
-    
 </head>
 <body>
     <!-- Navigation (复制 index.html 的导航栏) -->
@@ -269,7 +83,7 @@
         <div class="row">
             <div class="col-lg-8 mx-auto">
                 <h1 class="mb-4">🧩 常见问题解决方案</h1>
-                
+
                 <!-- 问题 1: 网关中文路径乱码闪退 -->
                 <div class="faq-item mb-5" id="gateway">
                     <h2 class="h4 mb-3">🦞 网关中文路径乱码闪退</h2>
@@ -279,16 +93,16 @@
                         <span class="badge bg-warning text-dark">OpenClaw-zh v2026.4.2</span>
                     </div>
                     <p class="text-muted small mb-2">📌 本解决方案在 <strong>OpenClaw-zh（晴辰汉化版）v2026.4.2</strong> 版本下实测有效，适用于 v2026.4.2 及更高版本。</p>
-                    
+
                     <h5 class="mt-4">📋 问题现象</h5>
                     <p>Windows 用户名包含中文字符（如"用户名"）时，OpenClaw 网关启动失败、闪退，或执行 <code>openclaw gateway restart</code> 命令超时，系统计划任务无法正常运行。</p>
-                    
+
                     <h5 class="mt-4">🔍 问题根源</h5>
                     <p>Node.js 在解析含有中文的路径时，Windows CMD 命令行编码可能导致乱码，使 <code>index.js</code> 无法正确加载模块，从而导致网关闪退。</p>
-                    
+
                     <h5 class="mt-4">✅ 解决方案（三步骤）</h5>
                     <p>核心思路：通过 <strong>目录联接（Junction）</strong> 保持 OpenClaw 默认配置路径不变，但实际文件存储到 D 盘英文路径，网关启动时 node.js 完全看不到中文路径。</p>
-                    
+
                     <h6>步骤 1：创建目录联接（Junction）</h6>
                     <p>在<strong>管理员权限的命令提示符（CMD）</strong>中执行以下两条命令：</p>
                     <div class="code-block" id="step1-cmd1">
@@ -300,7 +114,7 @@
                         <pre><code>mklink /J "D:\OpenClaw\openclaw-zh" "C:\Users\用户名\AppData\Roaming\npm\node_modules\@qingchencloud\openclaw-zh"</code></pre>
                     </div>
                     <p><small>📌 请将命令中的 <code>用户名</code> 替换为您的实际 Windows 用户名（例如：<code>C:\Users\用户名</code>）。执行前请确保 <code>D:\OpenClaw</code> 目录已创建。</small></p>
-                    
+
                     <h6>步骤 2：创建无中文路径的 gateway.cmd</h6>
                     <p>在 <code>D:\OpenClaw\</code> 目录下创建文件 <code>gateway.cmd</code>，内容如下：</p>
                     <div class="code-block" id="step2-gateway">
@@ -314,7 +128,7 @@ set "OPENCLAW_GATEWAY_PORT=18789"
 "C:\Program Files\nodejs\node.exe" "D:\OpenClaw\openclaw-zh\dist\index.js" gateway --port 18789 --allow-unconfigured</code></pre>
                     </div>
                     <p><small>⚠️ 如果您的 node.js 安装在其它路径（如 <code>C:\Nodejs\node.exe</code>），请相应修改第 4 行的路径。</small></p>
-                    
+
                     <h6>步骤 3：覆盖全局 gateway.cmd 并重建计划任务</h6>
                     <p>继续在<strong>管理员 CMD</strong>中执行：</p>
                     <div class="code-block" id="step3-copy">
@@ -327,7 +141,7 @@ set "OPENCLAW_GATEWAY_PORT=18789"
 schtasks /create /tn "OpenClaw Gateway" /tr "D:\OpenClaw\gateway.cmd" /sc onlogon /ru SYSTEM /rl highest /f</code></pre>
                     </div>
                     <p><small>这两个命令会覆盖全局 <code>gateway.cmd</code> 并重建系统计划任务，确保网关开机自启。</small></p>
-                    
+
                     <h5 class="mt-4">🔬 验证修复</h5>
                     <div class="alert alert-success">
                         <strong>✅ 检查步骤：</strong>
@@ -337,7 +151,7 @@ schtasks /create /tn "OpenClaw Gateway" /tr "D:\OpenClaw\gateway.cmd" /sc onlogo
                             <li>执行 <code>openclaw gateway status</code> 确认网关状态正常</li>
                         </ol>
                     </div>
-                    
+
                     <h5 class="mt-4">💡 原理与注意事项</h5>
                     <ul class="mb-0">
                         <li><strong>配置路径不变</strong>：OpenClaw 配置文件仍使用 <code>C:\Users\用户名\.openclaw\openclaw.json</code>，Junction 会透明重定向到 D 盘，无需修改任何配置。</li>
@@ -347,9 +161,9 @@ schtasks /create /tn "OpenClaw Gateway" /tr "D:\OpenClaw\gateway.cmd" /sc onlogo
                         <li><strong>权限要求</strong>：创建 Junction 和修改计划任务需要<strong>管理员权限</strong>。</li>
                     </ul>
                 </div>
-                
+
                 <!-- 更多问题可在此添加 -->
-                
+
             </div>
         </div>
     </main>
@@ -388,72 +202,11 @@ schtasks /create /tn "OpenClaw Gateway" /tr "D:\OpenClaw\gateway.cmd" /sc onlogo
   <button id="backToTop" class="back-to-top" aria-label="返回顶部">↑</button>
   <button id="darkModeToggle" class="dark-mode-toggle" aria-label="切换亮色/暗色模式"><span id="darkModeIcon">🌙</span></button>
 
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
-  
-  
-
     <!-- Bootstrap JS -->
-    
-    
+
     <!-- 一键复制功能 -->
-    
-    
-
-      
-
-      
-
-      
-
-      
-
-      
-
-      
-
-      
-
-      
-
-      
-
-      
 
 <script async src="https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js"></script>
-      
-
 
       <script defer src="../assets/js/bootstrap.bundle.min.js"></script>
 <script defer src="../assets/js/main.js"></script>
