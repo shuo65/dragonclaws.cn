@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>铁剑工坊 · 锻魂</title>
+<style>
+* { box-sizing: border-box; user-select: none; }
+body {
+  margin: 0; min-height: 100vh; background: #0e0d12;
+  display: flex; justify-content: center; align-items: center;
+  font-family: 'Courier New', Courier, monospace; padding: 16px;
+}
+.game-container {
+  width: 880px; max-width: 98vw; background: #1f202a;
+  border-radius: 40px; box-shadow: 0 20px 40px rgba(0,0,0,0.9), inset 0 0 12px #4a4b60;
+  padding: 22px 24px 28px; border: 2px solid #6a6c84;
+}
+.intro-screen {
+  background: #0b0b10; border-radius: 28px; padding: 36px 32px;
+  border: 1px solid #7a7a9a; box-shadow: inset 0 0 24px #000;
+  color: #d9d0be; font-size: 1.05rem; line-height: 1.65;
+}
+.intro-screen .monster { color: #f26b6b; font-weight: bold; text-shadow: 0 0 10px #a52222; }
+.intro-screen button {
+  background: #4e3e2e; border: 2px solid #c9a86b; color: #f5e8d2;
+  font-size: 1.4rem; font-weight: bold; padding: 14px 36px; border-radius: 60px;
+  cursor: pointer; margin-top: 30px; box-shadow: 0 8px 0 #2a1f16;
+  transition: 0.08s linear; font-family: inherit; letter-spacing: 2px;
+}
+.intro-screen button:hover { background: #62523f; transform: translateY(-2px); box-shadow: 0 10px 0 #2a1f16; }
+.intro-screen button:active { transform: translateY(6px); box-shadow: 0 2px 0 #2a1f16; }
+.game-panel { display: none; }
+.top-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  background: #0e1018; padding: 12px 22px; border-radius: 60px;
+  border: 1px solid #8a8ca8; margin-bottom: 16px; color: #e4d9c5;
+  font-weight: bold; font-size: 1.05rem; box-shadow: inset 0 0 12px #010101;
+  flex-wrap: wrap; gap: 8px;
+}
+.badge { background: #2b2d3c; padding: 4px 16px; border-radius: 40px; letter-spacing: 1px; }
+.badge.day { border-left: 6px solid #b89b6b; }
+.badge.quota { border-left: 6px solid #c95a5a; }
+.badge.total { border-left: 6px solid #8a6bc9; }
+.badge.swords { border-left: 6px solid #6da58a; }
+
+/* 展示架 */
+.display-shelf {
+  background: #14131c; border-radius: 24px; padding: 12px 18px;
+  border: 1px solid #8a6bc9; box-shadow: inset 0 0 18px #0a0812;
+  margin-bottom: 16px;
+}
+.shelf-title {
+  color: #c9a8f0; font-size: 0.95rem; margin-bottom: 8px;
+  letter-spacing: 2px; text-align: center;
+  border-bottom: 1px dashed #4a3a6a; padding-bottom: 6px;
+}
+.shelf-items {
+  display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+  min-height: 60px; align-items: center;
+}
+.shelf-empty { color: #5a4a7a; font-size: 0.9rem; font-style: italic; }
+.shelf-item {
+  background: #221d30; border: 1px solid #8a6bc9; border-radius: 14px;
+  padding: 6px 12px; text-align: center; box-shadow: 0 0 10px #3a2a5a;
+  position: relative; min-width: 90px;
+}
+.shelf-item .shelf-icon { font-size: 1.8rem; filter: drop-shadow(0 0 6px #b88aff); }
+.shelf-item .shelf-info { font-size: 0.75rem; color: #d4c0f0; margin-top: 2px; }
+.shelf-item .shelf-value { font-size: 0.75rem; color: #f3c26b; font-weight: bold; }
+.shelf-item .shelf-remove {
+  position: absolute; top: -8px; right: -8px;
+  background: #6b3a3a; border: 1px solid #ff9c9c; border-radius: 50%;
+  width: 22px; height: 22px; font-size: 0.8rem; color: #ffd0d0;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  line-height: 1;
+}
+.shelf-item .shelf-remove:hover { background: #8a4a4a; }
+
+.forge-selector { display: flex; gap: 14px; justify-content: center; margin: 16px 0 14px; flex-wrap: wrap; }
+.forge-slot {
+  width: 160px; height: 190px; background: #1b1d28; border-radius: 24px;
+  border: 2px solid #4d4f62; box-shadow: 0 10px 0 #0a0b10;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: all 0.1s; position: relative; padding: 8px 4px;
+}
+.forge-slot.selectable { cursor: pointer; }
+.forge-slot.selected { border: 3px solid #e6b45e; box-shadow: 0 0 20px #d9a343, 0 10px 0 #3d2c15; transform: scale(1.02); }
+.forge-slot.disabled { opacity: 0.4; filter: grayscale(0.8); }
+.forge-slot .slot-icon { font-size: 2.8rem; filter: drop-shadow(0 8px 4px #06060a); }
+.forge-slot .slot-label { font-size: 0.78rem; background: #12141e; padding: 3px 10px; border-radius: 30px; margin-top: 6px; color: #bcb6a6; border: 1px solid #5a5c70; }
+.forge-slot .slot-value { font-size: 0.85rem; color: #f3c26b; margin-top: 4px; font-weight: bold; }
+.forge-slot.selected .slot-label { background: #5e482b; color: #ffeac2; border-color: #dbb87c; }
+.forge-slot .slot-check {
+  position: absolute; top: 6px; left: 8px; font-size: 1.1rem;
+  color: #6dff9c; text-shadow: 0 0 8px #00aa44;
+}
+.forge-slot .slot-actions {
+  display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; justify-content: center;
+}
+.mini-btn {
+  background: #3a3a52; border: 1px solid #8a8ca8; border-radius: 14px;
+  padding: 2px 8px; font-size: 0.68rem; color: #efe7d8; cursor: pointer;
+  font-family: inherit; white-space: nowrap;
+}
+.mini-btn:hover { background: #4d4d6a; }
+.mini-btn.shelf-btn { background: #4a3a6a; border-color: #b89aff; color: #e0d0ff; }
+.mini-btn.shelf-btn:hover { background: #5e4a82; }
+.mini-btn.forge-btn { background: #6a4a2a; border-color: #dbaa6a; color: #ffe0b0; }
+.mini-btn.forge-btn:hover { background: #825a32; }
+
+.forge-detail {
+  display: none; background: #0c0d14; border-radius: 32px; padding: 22px 28px 28px;
+  border: 2px solid #7e7e9c; box-shadow: inset 0 0 30px #000; margin: 10px 0 16px;
+}
+.forge-detail.active { display: block; }
+.anvil-area { display: flex; flex-direction: column; align-items: center; margin-bottom: 18px; }
+.anvil {
+  background: #25262e; width: 100%; max-width: 380px; height: 130px;
+  border-radius: 60px 60px 30px 30px; box-shadow: 0 16px 0 #08080c, inset 0 6px 12px #3a3b48;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-bottom: 6px solid #b3966a; position: relative; margin-bottom: 12px;
+}
+.blade { font-size: 4.8rem; filter: drop-shadow(0 0 18px #ff7f3f); transition: all 0.1s; transform: rotate(-10deg); margin-top: -12px; }
+.blade.forging { animation: strike 0.2s ease-out; filter: drop-shadow(0 0 28px #ffb86b); }
+@keyframes strike {
+  0% { transform: rotate(-10deg) scale(1); }
+  40% { transform: rotate(-5deg) scale(1.12); }
+  100% { transform: rotate(-10deg) scale(1); }
+}
+.blade.glowing {
+  text-shadow: 0 0 30px cyan, 0 0 60px magenta, 0 0 90px yellow;
+  animation: holyGlow 0.8s infinite alternate;
+}
+@keyframes holyGlow {
+  from { filter: drop-shadow(0 0 12px #ff00de) drop-shadow(0 0 24px #00ffff); }
+  to { filter: drop-shadow(0 0 28px #ffff00) drop-shadow(0 0 48px #ff66ff); }
+}
+.stats { display: flex; gap: 20px; justify-content: center; background: #15171f; padding: 12px 24px; border-radius: 60px; margin: 10px 0 14px; border: 1px solid #6b6d88; flex-wrap: wrap; }
+.stat-item { font-size: 1.0rem; color: #e5dac8; }
+.stat-item strong { color: #f3c26b; font-size: 1.35rem; }
+.fail-chance { background: #1a1c26; padding: 6px 18px; border-radius: 40px; border: 1px solid #b84a4a; color: #ffa7a7; font-weight: bold; font-size: 1.0rem; }
+.forge-actions { display: flex; gap: 16px; justify-content: center; margin: 18px 0 8px; flex-wrap: wrap; }
+.btn {
+  background: #3b3b52; border: none; border-radius: 50px; padding: 12px 26px;
+  font-weight: bold; font-size: 1.1rem; color: #efe7d8; box-shadow: 0 8px 0 #16161e;
+  cursor: pointer; transition: 0.08s linear; font-family: inherit; letter-spacing: 1px;
+  border: 1px solid #8a8ca8; display: inline-flex; align-items: center; gap: 8px;
+}
+.btn:active { transform: translateY(6px); box-shadow: 0 2px 0 #16161e; }
+.btn:disabled { opacity: 0.4; transform: translateY(0); box-shadow: 0 8px 0 #16161e; pointer-events: none; filter: grayscale(0.7); }
+.btn-forge-hit { background: #7a4a2c; box-shadow: 0 8px 0 #3a2314; border-color: #cf9f6b; }
+.btn-back { background: #2e3a42; box-shadow: 0 8px 0 #141b1f; border-color: #7a8e9a; }
+.btn-submit { background: #4d6b4d; box-shadow: 0 8px 0 #1e2e1e; border-color: #88b088; }
+.message-box {
+  background: #0c0d12; border-radius: 40px; padding: 14px 22px; margin-top: 16px;
+  color: #e0cfb3; font-size: 1.0rem; min-height: 60px; display: flex;
+  align-items: center; justify-content: center; border: 1px solid #686a7c;
+  box-shadow: inset 0 0 12px #020203; text-align: center; font-weight: 500;
+  letter-spacing: 0.3px; line-height: 1.5;
+}
+.red-warning { color: #ff9c9c; text-shadow: 0 0 8px #b30000; }
+.holy-message { color: #f9f0b0; text-shadow: 0 0 15px gold, 0 0 25px magenta; }
+.divine-timer {
+  font-size: 1.05rem; color: #ffd966; font-weight: bold;
+  background: #2a2410; padding: 4px 16px; border-radius: 30px;
+  border: 1px solid #c9a86b; display: inline-block; margin-top: 4px;
+}
+.cooldown-info { font-size: 0.95rem; color: #ffb86b; margin-top: 6px; }
+.submit-info {
+  text-align: center; color: #c9e0c0; font-size: 0.95rem; margin: 8px 0;
+}
+.submit-info strong { color: #6dff9c; }
+</style>
+</head>
+<body>
+<div class="game-container">
+  <div class="intro-screen" id="introScreen">
+    <p>🌑 <span class="monster">「你……醒了。」</span></p>
+    <p>阴冷工坊里，铁砧尚有余温。披鳞怪物把你抓到这里，低沉说道：</p>
+    <p><span class="monster">“每天给你三把普通铁剑。每把剑可以无限锻造，等级无上限，价值随之暴涨。每天必须上交足够<b>总价值</b>的武器——第一天 100 元，之后每天翻倍。”</span></p>
+    <p>⚔️ <b>锻造规则：</b>第一次必定成功。此后每次锤打失败率 +2.5%，失败则剑碎消失。每把剑独立计算，<b>非入神期间累计成功锻造每满 7 次触发「入神」</b>——5 秒内该剑必定成功；入神结束后该剑失败率降为原来的 1/5。入神期间每次锻造需等待 0.7 秒。</p>
+    <p>🏆 <b>展示架：</b>锻造出满意的剑可以放上展示架永久保留。展示架上的剑也可以随时取下来——用于上交或继续锻造。</p>
+    <p>⚠️ 若所有铁剑碎裂且价值不足，将<b>自动进入下一天</b>。连续三天失败……<span class="red-warning">你会变成剑柄装饰。</span></p>
+    <button id="startBtn">开始锻造</button>
+  </div>
+
+  <div class="game-panel" id="gamePanel">
+    <div class="top-bar">
+      <div class="badge day" id="dayDisplay">第 1 天</div>
+      <div class="badge quota">📦 目标: <span id="quotaValue">100</span> 元</div>
+      <div class="badge total">💰 待上交: <span id="totalValue">0</span> 元</div>
+      <div class="badge swords">🗡️ 铁剑: <span id="remainingSwords">3</span></div>
+    </div>
+
+    <div class="display-shelf">
+      <div class="shelf-title">🏆 展示架（永久保留 · 可取下上交或继续锻造）</div>
+      <div class="shelf-items" id="shelfItems"></div>
+    </div>
+
+    <div class="forge-selector" id="forgeSelector"></div>
+
+    <div class="forge-detail" id="forgeDetail">
+      <div class="anvil-area">
+        <div class="anvil">
+          <div class="blade" id="bladeIcon">⚔️</div>
+        </div>
+        <div class="stats">
+          <div class="stat-item">等级 <strong id="swordLevel">1</strong></div>
+          <div class="stat-item">价值 <strong id="swordValue">100</strong> 元</div>
+          <div class="stat-item">入神计数 <strong id="successCount">0</strong>/7</div>
+          <div class="fail-chance" id="failChanceDisplay">失败率 0%</div>
+        </div>
+        <div id="divineTimerBox"></div>
+        <div id="cooldownBox" class="cooldown-info"></div>
+      </div>
+      <div class="forge-actions">
+        <button class="btn btn-forge-hit" id="forgeHitBtn">🔨 锻造</button>
+        <button class="btn btn-back" id="backBtn">🔙 返回</button>
+      </div>
+      <div class="message-box" id="detailMessage" style="margin-top:10px;">点击「锻造」锤打铁剑。</div>
+    </div>
+
+    <div class="submit-info" id="submitInfo">勾选要上交的铁剑（含展示架上的剑），总价值需达到 <strong id="quotaHint">100</strong> 元</div>
+    <div style="display:flex; gap:16px; justify-content:center; margin:10px 0; flex-wrap:wrap;">
+      <button class="btn btn-submit" id="submitBtn" disabled>📤 确认上交</button>
+    </div>
+
+    <div class="message-box" id="messageBox">选择铁剑进行锻造，或勾选上交。</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // ===== 状态 =====
+  let day = 1;
+  let quota = 100;
+  let forgeStates = [];
+  let shelfItems = [];
+  let nextShelfId = 1;
+
+  let selectedSlot = -1;
+  let isInDetail = false;
+
+  let consecutiveFailDays = 0;
+  let penaltyOffset = 0;
+
+  let divineActive = false;
+  let divineSlot = -1;
+  let divineSecondsLeft = 0;
+  let divineTimer = null;
+
+  let forgeCooldown = false;
+  let cooldownTimer = null;
+
+  let gameOver = false;
+  let gameWin = false;
+
+  // DOM
+  const introScreen = document.getElementById('introScreen');
+  const gamePanel = document.getElementById('gamePanel');
+  const startBtn = document.getElementById('startBtn');
+  const dayDisplay = document.getElementById('dayDisplay');
+  const quotaValue = document.getElementById('quotaValue');
+  const totalValueSpan = document.getElementById('totalValue');
+  const remainingSwordsSpan = document.getElementById('remainingSwords');
+  const shelfItemsBox = document.getElementById('shelfItems');
+  const forgeSelector = document.getElementById('forgeSelector');
+  const forgeDetail = document.getElementById('forgeDetail');
+  const bladeIcon = document.getElementById('bladeIcon');
+  const swordLevelSpan = document.getElementById('swordLevel');
+  const swordValueSpan = document.getElementById('swordValue');
+  const successCountSpan = document.getElementById('successCount');
+  const failChanceDisplay = document.getElementById('failChanceDisplay');
+  const divineTimerBox = document.getElementById('divineTimerBox');
+  const cooldownBox = document.getElementById('cooldownBox');
+  const forgeHitBtn = document.getElementById('forgeHitBtn');
+  const backBtn = document.getElementById('backBtn');
+  const submitBtn = document.getElementById('submitBtn');
+  const messageBox = document.getElementById('messageBox');
+  const detailMessage = document.getElementById('detailMessage');
+  const quotaHint = document.getElementById('quotaHint');
+
+  // ===== 工具 =====
+  function setMessage(msg, warn=false, holy=false){
+    messageBox.textContent = msg;
+    messageBox.classList.remove('red-warning','holy-message');
+    if(warn) messageBox.classList.add('red-warning');
+    if(holy) messageBox.classList.add('holy-message');
+  }
+  function setDetailMessage(msg, warn=false, holy=false){
+    detailMessage.textContent = msg;
+    detailMessage.classList.remove('red-warning','holy-message');
+    if(warn) detailMessage.classList.add('red-warning');
+    if(holy) detailMessage.classList.add('holy-message');
+  }
+
+  function valueFromLevel(level){
+    return Math.floor(100 * Math.pow(1.5, level - 1));
+  }
+
+  function getFailRate(state){
+    if(divineActive && divineSlot === selectedSlot) return 0;
+    return Math.min(state.attempts * 2.5, 95);
+  }
+
+  function getCheckedTotalValue(){
+    let total = 0;
+    forgeStates.forEach(s => { if(s.available && s.checked) total += s.value; });
+    shelfItems.forEach(s => { if(s.checked) total += s.value; });
+    return total;
+  }
+
+  function getRemainingSwordCount(){
+    return forgeStates.filter(s => s.available).length;
+  }
+
+  function initDayStates(){
+    const todaySwords = Math.max(0, Math.min(3, 3 - penaltyOffset));
+    forgeStates = [];
+    for(let i=0;i<3;i++){
+      if(i < todaySwords){
+        forgeStates.push({
+          available: true,
+          level: 1,
+          value: 100,
+          attempts: 0,
+          successCount: 0,
+          checked: false
+        });
+      } else {
+        forgeStates.push({
+          available: false,
+          level: 1,
+          value: 0,
+          attempts: 0,
+          successCount: 0,
+          checked: false
+        });
+      }
+    }
+    shelfItems.forEach(s => s.checked = false);
+
+    selectedSlot = -1;
+    isInDetail = false;
+    stopDivine();
+    stopCooldown();
+  }
+
+  function stopDivine(){
+    if(divineTimer){ clearInterval(divineTimer); divineTimer = null; }
+    divineActive = false;
+    divineSlot = -1;
+    divineSecondsLeft = 0;
+    divineTimerBox.innerHTML = '';
+    bladeIcon.classList.remove('glowing');
+    stopCooldown();
+  }
+
+  function stopCooldown(){
+    if(cooldownTimer){ clearTimeout(cooldownTimer); cooldownTimer = null; }
+    forgeCooldown = false;
+    cooldownBox.textContent = '';
+  }
+
+  function renderShelf(){
+    shelfItemsBox.innerHTML = '';
+    if(shelfItems.length === 0){
+      shelfItemsBox.innerHTML = '<span class="shelf-empty">展示架空空如也……锻造出好剑后可以放上来。</span>';
+      return;
+    }
+    shelfItems.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'shelf-item';
+      div.style.borderColor = item.checked ? '#6dff9c' : '#8a6bc9';
+      div.style.boxShadow = item.checked ? '0 0 14px #3aff6a' : '0 0 10px #3a2a5a';
+
+      const icon = document.createElement('div');
+      icon.className = 'shelf-icon';
+      icon.textContent = '⚔️';
+
+      const info = document.createElement('div');
+      info.className = 'shelf-info';
+      info.textContent = `Lv.${item.level}`;
+
+      const val = document.createElement('div');
+      val.className = 'shelf-value';
+      val.textContent = `${item.value} 元`;
+
+      const checkBtn = document.createElement('button');
+      checkBtn.className = 'mini-btn';
+      checkBtn.textContent = item.checked ? '✅ 已选' : '⬜ 选择';
+      checkBtn.style.marginTop = '4px';
+      checkBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        item.checked = !item.checked;
+        renderShelf();
+        updateTopBar();
+      });
+
+      const removeBtn = document.createElement('button');
+      removeBtn.className = 'shelf-remove';
+      removeBtn.textContent = '×';
+      removeBtn.title = '取下到工坊';
+      removeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if(gameOver || gameWin) return;
+        takeFromShelf(idx);
+      });
+
+      div.appendChild(icon);
+      div.appendChild(info);
+      div.appendChild(val);
+      div.appendChild(checkBtn);
+      div.appendChild(removeBtn);
+      shelfItemsBox.appendChild(div);
+    });
+  }
+
+  function takeFromShelf(shelfIdx){
+    if(gameOver || gameWin) return;
+    let emptySlot = -1;
+    for(let i=0;i<3;i++){
+      if(!forgeStates[i].available){
+        emptySlot = i;
+        break;
+      }
+    }
+    if(emptySlot === -1){
+      setMessage('工坊没有空余槽位，无法取下展示架上的剑。', true);
+      return;
+    }
+    const item = shelfItems[shelfIdx];
+    forgeStates[emptySlot] = {
+      available: true,
+      level: item.level,
+      value: item.value,
+      attempts: item.attempts,
+      successCount: item.successCount,
+      checked: false
+    };
+    shelfItems.splice(shelfIdx, 1);
+    renderShelf();
+    renderSelector();
+    updateTopBar();
+    setMessage(`已从展示架取下 Lv.${item.level} 的铁剑，放入工坊槽位。`, false);
+  }
+
+  function putOnShelf(slotIdx){
+    if(gameOver || gameWin) return;
+    const s = forgeStates[slotIdx];
+    if(!s || !s.available) return;
+    if(s.level <= 1){
+      setMessage('等级 1 的普通铁剑不值得展示，先锻造几锤吧。', true);
+      return;
+    }
+    const item = {
+      id: nextShelfId++,
+      level: s.level,
+      value: s.value,
+      attempts: s.attempts,
+      successCount: s.successCount,
+      checked: false
+    };
+    shelfItems.push(item);
+    forgeStates[slotIdx] = {
+      available: false,
+      level: 1,
+      value: 0,
+      attempts: 0,
+      successCount: 0,
+      checked: false
+    };
+    if(isInDetail && selectedSlot === slotIdx){
+      isInDetail = false;
+      selectedSlot = -1;
+      forgeDetail.classList.remove('active');
+    }
+    renderShelf();
+    renderSelector();
+    updateTopBar();
+    setMessage(`🏆 已将 Lv.${item.level} 的铁剑放上展示架。`, false);
+  }
+
+  function renderSelector(){
+    forgeSelector.innerHTML = '';
+    for(let i=0;i<3;i++){
+      const s = forgeStates[i];
+      const div = document.createElement('div');
+      div.className = 'forge-slot';
+      if(!s.available) div.classList.add('disabled');
+      if(isInDetail && selectedSlot === i) div.classList.add('selected');
+
+      if(s.available && s.checked){
+        const checkMark = document.createElement('div');
+        checkMark.className = 'slot-check';
+        checkMark.textContent = '✅';
+        div.appendChild(checkMark);
+      }
+
+      const icon = document.createElement('div');
+      icon.className = 'slot-icon';
+      icon.textContent = s.available ? (s.successCount>0 ? '⚔️' : '🔨') : '⛔';
+
+      const label = document.createElement('div');
+      label.className = 'slot-label';
+      label.textContent = s.available ? `Lv.${s.level}` : '空槽位';
+
+      const val = document.createElement('div');
+      val.className = 'slot-value';
+      val.textContent = s.available ? `${s.value} 元` : '';
+
+      div.appendChild(icon);
+      div.appendChild(label);
+      div.appendChild(val);
+
+      if(s.available){
+        const actions = document.createElement('div');
+        actions.className = 'slot-actions';
+
+        const forgeMini = document.createElement('button');
+        forgeMini.className = 'mini-btn forge-btn';
+        forgeMini.textContent = '🔨 锻造';
+        forgeMini.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectSlot(i);
+        });
+
+        const shelfMini = document.createElement('button');
+        shelfMini.className = 'mini-btn shelf-btn';
+        shelfMini.textContent = '🏆 上架';
+        shelfMini.addEventListener('click', (e) => {
+          e.stopPropagation();
+          putOnShelf(i);
+        });
+
+        const checkMini = document.createElement('button');
+        checkMini.className = 'mini-btn';
+        checkMini.textContent = s.checked ? '✅ 已选' : '⬜ 上交';
+        checkMini.addEventListener('click', (e) => {
+          e.stopPropagation();
+          s.checked = !s.checked;
+          renderSelector();
+          updateTopBar();
+        });
+
+        actions.appendChild(forgeMini);
+        actions.appendChild(shelfMini);
+        actions.appendChild(checkMini);
+        div.appendChild(actions);
+      }
+
+      forgeSelector.appendChild(div);
+    }
+  }
+
+  function selectSlot(i){
+    if(gameOver || gameWin) return;
+    const s = forgeStates[i];
+    if(!s.available) return;
+    selectedSlot = i;
+    isInDetail = true;
+    forgeDetail.classList.add('active');
+    renderSelector();
+    updateDetailUI();
+  }
+
+  function backToSelector(){
+    isInDetail = false;
+    selectedSlot = -1;
+    forgeDetail.classList.remove('active');
+    renderSelector();
+    updateTopBar();
+  }
+
+  function updateTopBar(){
+    dayDisplay.textContent = `第 ${day} 天`;
+    quotaValue.textContent = quota;
+    quotaHint.textContent = quota;
+    totalValueSpan.textContent = getCheckedTotalValue();
+    remainingSwordsSpan.textContent = getRemainingSwordCount();
+
+    if(gameOver || gameWin){
+      submitBtn.disabled = true;
+    } else {
+      submitBtn.disabled = getCheckedTotalValue() < quota;
+    }
+    renderShelf();
+  }
+
+  function updateDetailUI(){
+    if(!isInDetail || selectedSlot === -1){
+      forgeDetail.classList.remove('active');
+      return;
+    }
+    const s = forgeStates[selectedSlot];
+    if(!s || !s.available){
+      backToSelector();
+      return;
+    }
+
+    swordLevelSpan.textContent = s.level;
+    swordValueSpan.textContent = s.value;
+
+    const divineProgress = s.successCount % 7;
+    if(divineActive && divineSlot === selectedSlot){
+      successCountSpan.textContent = '入神中';
+    } else {
+      successCountSpan.textContent = `${divineProgress} / 7`;
+    }
+
+    const failRate = getFailRate(s);
+    if(divineActive && divineSlot === selectedSlot){
+      failChanceDisplay.textContent = `入神中！0% (必定成功)`;
+      failChanceDisplay.style.borderColor = '#ffd966';
+      failChanceDisplay.style.color = '#f9f0b0';
+      bladeIcon.classList.add('glowing');
+    } else {
+      failChanceDisplay.textContent = `失败率 ${failRate}%`;
+      failChanceDisplay.style.borderColor = '#b84a4a';
+      failChanceDisplay.style.color = '#ffa7a7';
+      bladeIcon.classList.remove('glowing');
+    }
+
+    if(divineActive && divineSlot === selectedSlot){
+      divineTimerBox.innerHTML = `<span class="divine-timer">✨ 入神剩余 ${divineSecondsLeft} 秒</span>`;
+    } else {
+      divineTimerBox.innerHTML = '';
+    }
+
+    if(forgeCooldown && divineActive && divineSlot === selectedSlot){
+      cooldownBox.textContent = '⏳ 入神冷却中... 请稍候';
+    } else {
+      cooldownBox.textContent = '';
+    }
+
+    forgeHitBtn.disabled = gameOver || gameWin || !s.available || (forgeCooldown && divineActive && divineSlot === selectedSlot);
+
+    if(!divineActive || divineSlot !== selectedSlot){
+      const remain = 7 - divineProgress;
+      setDetailMessage(`Lv.${s.level}，价值 ${s.value} 元。还需非入神成功 ${remain} 次触发入神。失败率 ${failRate}%。`);
+    } else {
+      setDetailMessage(`✨ 入神中！5秒内必定成功。入神期间锻造需等0.7秒冷却。`, false, true);
+    }
+  }
+
+  function triggerDivine(slotIndex){
+    stopDivine();
+    divineActive = true;
+    divineSlot = slotIndex;
+    divineSecondsLeft = 5;
+
+    setDetailMessage(`✨ 入神！此剑绽放七彩光芒！5秒内必定成功！`, false, true);
+    setMessage(`✨ 第 ${slotIndex+1} 把铁剑进入入神状态！5秒内锻造必定成功！`, false, true);
+
+    if(isInDetail && selectedSlot === slotIndex){
+      bladeIcon.classList.add('glowing');
+      updateDetailUI();
+    }
+
+    divineTimer = setInterval(()=>{
+      divineSecondsLeft--;
+      if(divineSecondsLeft <= 0){
+        if(divineSlot >= 0 && forgeStates[divineSlot]){
+          const st = forgeStates[divineSlot];
+          st.attempts = Math.floor(st.attempts / 5);
+        }
+        stopDivine();
+        if(isInDetail){
+          updateDetailUI();
+          setDetailMessage('入神结束。失败率已降为原来的1/5。', false);
+        }
+        setMessage('入神状态结束。', false);
+        renderSelector();
+      } else {
+        if(isInDetail && selectedSlot === divineSlot){
+          updateDetailUI();
+        }
+      }
+    }, 1000);
+  }
+
+  function performForgeHit(){
+    if(gameOver || gameWin) return;
+    if(!isInDetail || selectedSlot === -1) return;
+    const s = forgeStates[selectedSlot];
+    if(!s || !s.available) return;
+
+    if(divineActive && divineSlot === selectedSlot && forgeCooldown){
+      setDetailMessage('⏳ 入神冷却中，请稍候...', true);
+      return;
+    }
+
+    const failRate = getFailRate(s);
+    let success = true;
+    if(!(divineActive && divineSlot === selectedSlot)){
+      const roll = Math.random() * 100;
+      success = roll >= failRate;
+    }
+
+    bladeIcon.classList.add('forging');
+    setTimeout(()=>bladeIcon.classList.remove('forging'), 200);
+
+    s.attempts += 1;
+
+    if(success){
+      s.level += 1;
+      s.value = valueFromLevel(s.level);
+
+      if(!(divineActive && divineSlot === selectedSlot)){
+        s.successCount += 1;
+        if(s.successCount % 7 === 0){
+          triggerDivine(selectedSlot);
+        }
+      }
+
+      if(divineActive && divineSlot === selectedSlot){
+        setDetailMessage(`🔨 锻造成功！Lv.${s.level}，价值 ${s.value} 元。（入神中，不计入入神计数）`, false, true);
+      } else {
+        setDetailMessage(`🔨 锻造成功！Lv.${s.level}，价值 ${s.value} 元。`, false);
+      }
+
+      if(divineActive && divineSlot === selectedSlot){
+        forgeCooldown = true;
+        cooldownTimer = setTimeout(()=>{
+          forgeCooldown = false;
+          cooldownTimer = null;
+          if(isInDetail && selectedSlot === divineSlot){
+            updateDetailUI();
+          }
+        }, 700);
+      }
+    } else {
+      setDetailMessage(`💥 锻造失败！铁剑碎裂消失……`, true);
+      s.available = false;
+      s.level = 1;
+      s.value = 0;
+      s.attempts = 0;
+      s.successCount = 0;
+      s.checked = false;
+
+      if(divineActive && divineSlot === selectedSlot){
+        stopDivine();
+      }
+
+      isInDetail = false;
+      selectedSlot = -1;
+      forgeDetail.classList.remove('active');
+      setMessage('一柄铁剑在锻造中碎裂了。', true);
+    }
+
+    renderSelector();
+    updateTopBar();
+
+    if(isInDetail && selectedSlot !== -1){
+      updateDetailUI();
+    } else {
+      forgeDetail.classList.remove('active');
+    }
+
+    checkAutoAdvance();
+  }
+
+  function checkAutoAdvance(){
+    if(gameOver || gameWin) return false;
+    const anyInWorkshop = forgeStates.some(s => s.available);
+    const shelfEmpty = shelfItems.length === 0;
+    const checkedTotal = getCheckedTotalValue();
+
+    if(!anyInWorkshop && shelfEmpty && checkedTotal < quota){
+      consecutiveFailDays++;
+      penaltyOffset = Math.min(3, penaltyOffset + 1);
+
+      if(consecutiveFailDays >= 3){
+        gameOver = true;
+        updateTopBar();
+        stopDivine();
+        backToSelector();
+        setMessage('💀 无剑可用，且连续三天未交足价值……怪物把你做成了剑柄装饰。游戏结束。', true);
+        return true;
+      }
+
+      setMessage(`⚠️ 所有铁剑都已碎裂，展示架也空了，价值不足 ${quota} 元。自动进入下一天。(连续失败 ${consecutiveFailDays}/3)`, true);
+
+      isInDetail = false;
+      selectedSlot = -1;
+      forgeDetail.classList.remove('active');
+
+      advanceDay();
+      return true;
+    }
+    return false;
+  }
+
+  function submitValue(){
+    if(gameOver || gameWin) return;
+
+    const checkedTotal = getCheckedTotalValue();
+    if(checkedTotal < quota){
+      setMessage(`❌ 已勾选的总价值只有 ${checkedTotal} 元，需要 ${quota} 元。请继续勾选或锻造。`, true);
+      return;
+    }
+
+    for(let i=0;i<3;i++){
+      if(forgeStates[i].available && forgeStates[i].checked){
+        forgeStates[i] = {
+          available: false, level: 1, value: 0,
+          attempts: 0, successCount: 0, checked: false
+        };
+      }
+    }
+    shelfItems = shelfItems.filter(item => !item.checked);
+
+    consecutiveFailDays = 0;
+    penaltyOffset = 0;
+
+    if(day === 15){
+      gameWin = true;
+      updateTopBar();
+      stopDivine();
+      backToSelector();
+      setMessage('🎉 第15天成功上交！怪物放你自由了！', false, true);
+      return;
+    }
+
+    setMessage(`✅ 成功上交 ${checkedTotal} 元！配额达成。`, false);
+    advanceDay();
+  }
+
+  function advanceDay(){
+    if(gameOver || gameWin) return;
+    day++;
+    if(day > 15){
+      gameWin = true;
+      updateTopBar();
+      setMessage('🎉 你坚持了15天！自由了！', false, true);
+      return;
+    }
+
+    quota = 100 * Math.pow(2, day - 1);
+
+    initDayStates();
+    renderShelf();
+    renderSelector();
+    updateTopBar();
+    backToSelector();
+
+    let msg = `第 ${day} 天。目标价值: ${quota} 元。`;
+    if(penaltyOffset > 0){
+      msg += ` 怪物少给了你 ${penaltyOffset} 把铁剑，今天只有 ${getRemainingSwordCount()} 把。`;
+    } else {
+      msg += ` 怪物给了你 ${getRemainingSwordCount()} 把铁剑。`;
+    }
+    if(consecutiveFailDays > 0){
+      msg += ` 连续失败 ${consecutiveFailDays}/3 天。`;
+    }
+    if(consecutiveFailDays === 2){
+      msg += ' ⚠️ 再失败一次就会被杀死！';
+      setMessage(msg, true);
+    } else {
+      setMessage(msg, false);
+    }
+  }
+
+  function restartGame(){
+    stopDivine();
+    day = 1;
+    quota = 100;
+    penaltyOffset = 0;
+    consecutiveFailDays = 0;
+    gameOver = false;
+    gameWin = false;
+    shelfItems = [];
+
+    initDayStates();
+    renderShelf();
+    renderSelector();
+    updateTopBar();
+    backToSelector();
+    forgeDetail.classList.remove('active');
+
+    setMessage('怪物又给了你三把铁剑。这次小心点。', false);
+  }
+
+  startBtn.addEventListener('click', ()=>{
+    introScreen.style.display = 'none';
+    gamePanel.style.display = 'block';
+    restartGame();
+  });
+
+  forgeHitBtn.addEventListener('click', performForgeHit);
+  backBtn.addEventListener('click', backToSelector);
+  submitBtn.addEventListener('click', submitValue);
+
+  gamePanel.style.display = 'none';
+})();
+</script>
+</body>
+</html>

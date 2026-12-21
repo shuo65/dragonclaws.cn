@@ -65,6 +65,7 @@
     <!-- Preload Critical Resources -->
     <link rel="preload" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="assets/css/common.css">
+    <link rel="stylesheet" href="assets/css/works.css">
     <link rel="preload" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" as="script">
     <!-- DNS Prefetch for CDN -->
     <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
@@ -135,6 +136,9 @@
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
                         <a class="nav-link active" aria-current="page" href="#hero">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="works/index.html">🎮 作品</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="ecosystem/ecosystem-index.html">站点矩阵</a>
@@ -215,6 +219,32 @@
                     </a>
                 </div>
             </div>
+        </section>
+
+        <!-- 孩子的小游戏作品（站点矩阵下方） -->
+        <section id="works">
+            <h2 class="section-title"><a href="works/index.html">🎮 孩子的小游戏作品</a></h2>
+            <p class="text-muted mb-3">孩子在 DeepSeek 辅助下做的 HTML5 小游戏，点开即玩，版本持续更新。</p>
+            <div class="works-grid">
+                <article class="work-card" id="iron-forge-home">
+                    <div class="work-cover"><span class="work-cover-emoji">⚔️</span></div>
+                    <div class="work-body">
+                        <div class="work-badges">
+                            <span class="badge bg-primary">HTML5 小游戏</span>
+                            <span class="badge bg-secondary">DeepSeek</span>
+                            <span class="badge bg-warning text-dark">v1.0</span>
+                        </div>
+                        <h3 class="work-title">铁剑工坊 · 锻魂</h3>
+                        <p class="work-tagline">打铁锻造 Roguelike：每天三把铁剑，反复锻造升级，失败三天变成剑柄装饰。</p>
+                        <div class="work-meta">📅 2026-12-21</div>
+                        <div class="work-actions">
+                            <a class="btn btn-primary btn-sm" href="works/games/iron-forge.html" target="_blank" rel="noopener noreferrer">▶️ 在线试玩</a>
+                            <a class="btn btn-outline-primary btn-sm" href="works/index.html#iron-forge">详情 / 版本记录</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            <p class="work-note">📌 作品由孩子在 AI 辅助下制作，发布前经审核；以昵称展示，不包含个人信息。</p>
         </section>
 
         <!-- Version Showcase (移动端优化) -->
