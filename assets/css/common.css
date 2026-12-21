@@ -32,6 +32,7 @@
   --link-color: var(--link);
   --border-color: var(--border);
   --primary-color: var(--primary);
+  --accent-color: var(--accent);
   --code-color: #C7254E;
 }
 
@@ -62,6 +63,7 @@
   --link-color: var(--link);
   --border-color: var(--border);
   --primary-color: var(--primary);
+  --accent-color: var(--accent);
   --code-color: #FF9DA8;
 }
 
@@ -170,7 +172,8 @@ img { max-width: 100%; }
 .version-card,
 .solution-card,
 .card-custom,
-.tool-card {
+.tool-card,
+.faq-item {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -243,6 +246,9 @@ pre {
   margin: 0.5rem 0;
 }
 pre code { background: none; padding: 0; border: none; color: inherit; }
+/* div 形式代码块 */
+.code-block { background: var(--code-bg); color: var(--text-1); padding: 0.85rem 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; margin: 0.5rem 0; border: 1px solid var(--border); }
+.code-block code { background: none; padding: 0; color: inherit; }
 code { overflow-wrap: anywhere; word-break: break-word; }
 /* 表格横向滚动容器 */
 .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -250,6 +256,12 @@ code { overflow-wrap: anywhere; word-break: break-word; }
 .bg-light { background-color: var(--surface-2) !important; }
 .breadcrumb { background: transparent; padding: 0; margin-bottom: 1rem; }
 .breadcrumb a { color: var(--link); }
+
+/* 暗色下的 Bootstrap 提示框 */
+[data-bs-theme="dark"] .alert-warning { background: #332b00; border-color: #665200; color: #ffecb5; }
+[data-bs-theme="dark"] .alert-danger { background: #2c0b0e; border-color: #58151c; color: #ea868f; }
+[data-bs-theme="dark"] .alert-success { background: #0a2312; border-color: #0f5132; color: #75b798; }
+[data-bs-theme="dark"] .alert-info { background: #0b2233; border-color: #1c4d6b; color: #bfe3ff; }
 
 /* ============ 分割线 ============ */
 hr { border-color: var(--border); }
@@ -261,20 +273,15 @@ hr { border-color: var(--border); }
   border: none;
 }
 
-/* ============ 时间线 ============ */
-.timeline { display: flex; flex-wrap: wrap; gap: 1rem; padding: 1rem 0; }
-.timeline-item { flex: 1 1 280px; max-width: 320px; margin: 0; position: relative; }
-.timeline-content {
-  background: var(--surface);
-  padding: 0.75rem;
-  border-radius: 10px;
-  box-shadow: var(--shadow-sm);
-  width: 100%;
-  border: 1px solid var(--border);
-}
-.timeline-content h5 { font-size: 0.9rem; margin-bottom: 0.25rem; color: var(--text-1); }
-.timeline-content p { font-size: 0.8rem; margin-bottom: 0.25rem; color: var(--text-2); }
-.timeline-content small { font-size: 0.75rem; color: var(--text-2); }
+/* ============ 纵向时间线 ============ */
+.timeline { position: relative; padding-left: 30px; }
+.timeline::before { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: var(--border); }
+.timeline .version { position: relative; margin-bottom: 1.5rem; padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-sm); }
+.timeline .version::before { content: ''; position: absolute; left: -24px; top: 20px; width: 12px; height: 12px; background: var(--accent); border-radius: 50%; border: 2px solid var(--surface); }
+.timeline .version-header { display: flex; align-items: center; gap: 10px; margin-bottom: 0.5rem; flex-wrap: wrap; }
+.timeline .version-badge { background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: bold; }
+.timeline .date, .timeline .version-desc, .timeline .commit-info { color: var(--text-2); }
+.timeline .commit-hash { font-family: monospace; background: var(--code-bg); padding: 1px 4px; border-radius: 3px; color: var(--text-2); }
 
 /* ============ 复制按钮 ============ */
 .btn-copy {
