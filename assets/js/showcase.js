@@ -189,11 +189,12 @@
           const titleLines = wrapLines(probe, w.title, W - pad * 2, 30, 'bold');
           const author = w.author ? (w.author.nickname || '匿名') : '匿名';
           const sub = '作者：' + author + '　·　' + (w.version || '');
-          const urlLines = wrapLines(probe, url, W - pad * 2, 16, 'normal');
+          const host = location.hostname;
+          const hostLines = wrapLines(probe, host, W - pad * 2, 16, 'normal');
           const titleH = titleLines.length * 38;
           const subH = 26, qrSize = 340, siteH = 30;
-          const urlH = urlLines.length * 22;
-          const H = pad + titleH + subH + 24 + qrSize + 20 + siteH + 12 + urlH + pad;
+          const hostH = hostLines.length * 22;
+          const H = pad + titleH + subH + 24 + qrSize + 20 + siteH + 12 + hostH + pad;
           const c = document.createElement('canvas');
           c.width = W; c.height = H;
           const ctx = c.getContext('2d');
@@ -220,10 +221,10 @@
           ctx.fillStyle = '#2A5CAA';
           const sy = qy + qrSize + 20;
           ctx.fillText('龙爪中国网', W / 2, sy + 22);
-          // 网址
+          // 域名
           ctx.font = '16px sans-serif';
           ctx.fillStyle = '#6b7280';
-          urlLines.forEach(function (line, i) {
+          hostLines.forEach(function (line, i) {
             ctx.fillText(line, W / 2, sy + siteH + 12 + i * 22);
           });
           holder.remove();
@@ -236,13 +237,13 @@
     });
   }
 
-  function qrFileName(w, url) {
+  function qrFileName(w) {
     const author = w.author ? (w.author.nickname || '匿名') : '匿名';
     const clean = function (s) {
-      return String(s).replace(/[\\/:*?"<>|#&]+/g, '_').replace(/\s+/g, ' ').trim();
+      return String(s).replace(/[\\/:*?"<>|#&]+/g, '_').replace(/\s+/g, '');
     };
-    const u = url.replace(/^https?:\/\//, '');
-    return clean(w.title) + '（' + clean(author) + '）' + clean(w.version || 'v1.0') + ' 龙爪中国网 ' + clean(u) + '.png';
+    const host = location.hostname;
+    return clean(w.title) + '（作者：' + clean(author) + '）_' + clean(w.version || 'v1.0') + ' 龙爪中国网' + host + '.png';
   }
 
   function bindShare(w) {
@@ -292,7 +293,7 @@
       if (!qrCard) { toast('二维码尚未生成'); return; }
       const a = document.createElement('a');
       a.href = qrCard.toDataURL('image/png');
-      a.download = qrFileName(w, url);
+      a.download = qrFileName(w);
       a.click();
     });
   }
