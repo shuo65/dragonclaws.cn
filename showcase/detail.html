@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>作品详情 - 龙爪中国网</title>
+  <meta name="description" content="孩子在 AI 辅助下制作的小游戏作品详情。">
+  <link href="../assets/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" onerror="this.onerror=null;this.href='https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css'">
+  <link href="../assets/css/common.css" rel="stylesheet">
+  <link href="../assets/css/showcase.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container">
+    <a class="navbar-brand" href="../index.html"><span>🐉</span>龙爪中国网</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="../index.html">首页</a></li>
+        <li class="nav-item"><a class="nav-link active" aria-current="page" href="index.html">作品展示</a></li>
+        <li class="nav-item"><a class="nav-link" href="../ecosystem/ecosystem-index.html">站点矩阵</a></li>
+        <li class="nav-item"><a class="nav-link" href="../versions/versions-index.html">版本展示</a></li>
+        <li class="nav-item"><a class="nav-link" href="../history/history-index.html">发展史</a></li>
+        <li class="nav-item"><a class="nav-link" href="../deployment/deployment-index.html">部署经验</a></li>
+        <li class="nav-item"><a class="nav-link" href="../faq/faq-index.html">常见问题</a></li>
+        <li class="nav-item"><a class="nav-link" href="../projects/projects-index.html">项目实例</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="container mt-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="../index.html">首页</a></li>
+      <li class="breadcrumb-item"><a href="index.html">作品展示</a></li>
+      <li class="breadcrumb-item active" aria-current="page">详情</li>
+    </ol>
+  </nav>
+
+  <div id="sc-detail"></div>
+
+  <p class="sc-note">📌 作品由孩子在 AI 辅助下制作，发布前经审核；以昵称展示，不包含姓名、学校、照片、位置等个人信息。</p>
+</main>
+
+<!-- 二维码弹层 -->
+<div class="sc-modal-mask" id="sc-qr-modal">
+  <div class="sc-modal">
+    <h5>作品二维码</h5>
+    <div class="sc-qr-box" id="sc-qr-box"></div>
+    <div class="sc-share-row justify-content-center">
+      <button type="button" class="btn btn-primary btn-sm" id="sc-qr-download">下载 PNG</button>
+      <button type="button" class="btn btn-outline-primary btn-sm" id="sc-qr-close">关闭</button>
+    </div>
+  </div>
+</div>
+
+<footer id="contact" class="bg-dark text-white py-4 mt-5">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-6 mb-3 mb-md-0">
+        <h6 class="mb-1">🐉 龙爪中国网</h6>
+        <p class="small mb-0 text-muted">个人OpenClaw爱好者基地 | 非官方网站</p>
+      </div>
+      <div class="col-md-6 text-md-end">
+        <h6 class="mb-2">友情链接</h6>
+        <p class="footer-links mb-1">
+          <a href="../index.html">龙爪中国网</a> |
+          <a href="https://www.hotclaw.top" target="_blank">热门Claw</a> |
+          <a href="https://www.freemodel.shop" target="_blank">免费模型商店</a> |
+          <a href="https://www.clawhealth.icu" target="_blank">健康监护</a>
+        </p>
+        <small class="text-muted">📧 <a href="mailto:shuo65@qq.com" class="text-white text-decoration-none">shuo65@qq.com</a>（所有域名出售中）</small>
+      </div>
+    </div>
+    <hr class="my-3 border-secondary">
+    <p class="text-center small mb-0">© 2026 龙爪中国网. All rights reserved.</p>
+  </div>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script defer src="../assets/js/showcase.js"></script>
+</body>
+</html>
