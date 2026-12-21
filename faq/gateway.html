@@ -195,9 +195,7 @@
 <!-- Manifest (PWA) -->
     <link rel="manifest" href="../manifest.json">
     <!-- Smooth Scroll -->
-    <style>
-@media (max-width: 768px) { .section-title { font-size: 1.3rem; } }
-</style>
+    
     <!-- Canonical URL -->
     
     <!-- Favicon -->
@@ -242,36 +240,7 @@
     <!-- Bootstrap 5 CSS -->
     
   
-    <style>
-.version-card:hover, .solution-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-        }
-.copy-btn {
-            position: absolute;
-            top: 0.5rem;
-            right: 0.5rem;
-            background: #334155;
-            border: none;
-            color: #cbd5e1;
-            padding: 0.2rem 0.6rem;
-            border-radius: 0.4rem;
-            font-size: 0.7rem;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-.copy-btn:hover {
-            background: #475569;
-            color: white;
-        }
-.copy-btn.copied {
-            background: #10b981;
-            color: white;
-        }
-.very-small {
-            font-size: 0.75rem;
-        }
-</style>
+    
 </head>
 <body>
     <!-- Navigation (复制 index.html 的导航栏) -->
@@ -286,11 +255,11 @@
             <li class="nav-item"><a class="nav-link" href="../index.html">首页</a></li>
             <li class="nav-item"><a class="nav-link" href="../showcase/index.html">作品展示</a></li>
             <li class="nav-item"><a class="nav-link" href="../tools/index.html">智能体工具</a></li>
+            <li class="nav-item"><a class="nav-link" href="../openclaw/index.html">OpenClaw 专区</a></li>
             <li class="nav-item"><a class="nav-link" href="../projects/projects-index.html">项目实例</a></li>
             <li class="nav-item"><a class="nav-link active" aria-current="page" href="../faq/faq-index.html">常见问题</a></li>
-            <li class="nav-item"><a class="nav-link" href="../openclaw/index.html">OpenClaw 专区</a></li>
             <li class="nav-item"><a class="nav-link" href="../ecosystem/ecosystem-index.html">站点矩阵</a></li>
-                </ul>
+        </ul>
             </div>
         </div>
     </nav>
@@ -459,46 +428,7 @@ schtasks /create /tn "OpenClaw Gateway" /tr "D:\OpenClaw\gateway.cmd" /sc onlogo
     
     
     <!-- 一键复制功能 -->
-    <script>
-    function copyCode(elementId) {
-        const codeBlock = document.getElementById(elementId).querySelector('code');
-        const text = codeBlock.innerText;
-        const btn = document.getElementById(elementId).querySelector('.copy-btn');
-        
-        navigator.clipboard.writeText(text).then(() => {
-            // 按钮文字变化
-            const originalText = btn.innerText;
-            btn.innerText = '✓ 已复制';
-            btn.classList.add('copied');
-            setTimeout(() => {
-                btn.innerText = originalText;
-                btn.classList.remove('copied');
-            }, 2000);
-        }).catch(err => {
-            console.error('复制失败:', err);
-            // 降级方案
-            const textArea = document.createElement('textarea');
-            textArea.value = text;
-            textArea.style.position = 'fixed';
-            textArea.style.opacity = '0';
-            document.body.appendChild(textArea);
-            textArea.select();
-            try {
-                document.execCommand('copy');
-                const originalText = btn.innerText;
-                btn.innerText = '✓ 已复制';
-                btn.classList.add('copied');
-                setTimeout(() => {
-                    btn.innerText = originalText;
-                    btn.classList.remove('copied');
-                }, 2000);
-            } catch (e) {
-                alert('复制失败，请手动复制');
-            }
-            document.body.removeChild(textArea);
-        });
-    }
-    </script>
+    
     
 
       
@@ -524,9 +454,9 @@ schtasks /create /tn "OpenClaw Gateway" /tr "D:\OpenClaw\gateway.cmd" /sc onlogo
 <script async src="https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js"></script>
       
 
-<script async src="https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js"></script>
+
       <script defer src="../assets/js/bootstrap.bundle.min.js"></script>
 <script defer src="../assets/js/main.js"></script>
-<script async src="https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js"></script>
+
   </body>
 </html>

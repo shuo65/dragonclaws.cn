@@ -195,14 +195,7 @@
     <script>(function(){try{var t=localStorage.getItem('theme');var d;if(t==='dark'){d=true}else if(t==='light'){d=false}else{d=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches}document.documentElement.setAttribute('data-bs-theme',d?'dark':'light')}catch(e){}})();</script>
         <link href="../assets/css/bootstrap.min.css" rel="stylesheet">
     <link href="../assets/css/common.css" rel="stylesheet">
-<style>
-.card-custom:hover { box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
-@media (max-width: 768px) {
-  .section-title { font-size: 1.5rem; margin: 2rem 0 1rem; }
-  .card-custom { padding: 1rem; position: relative; }
-  .btn-copy { position: static; width: 100%; margin-top: 5px; opacity: 1; }
-}
-</style>
+
 </head>
 <body>
     <!-- Navigation -->
@@ -217,11 +210,11 @@
             <li class="nav-item"><a class="nav-link" href="../index.html">首页</a></li>
             <li class="nav-item"><a class="nav-link" href="../showcase/index.html">作品展示</a></li>
             <li class="nav-item"><a class="nav-link" href="../tools/index.html">智能体工具</a></li>
+            <li class="nav-item"><a class="nav-link" href="../openclaw/index.html">OpenClaw 专区</a></li>
             <li class="nav-item"><a class="nav-link active" aria-current="page" href="../projects/projects-index.html">项目实例</a></li>
             <li class="nav-item"><a class="nav-link" href="../faq/faq-index.html">常见问题</a></li>
-            <li class="nav-item"><a class="nav-link" href="../openclaw/index.html">OpenClaw 专区</a></li>
             <li class="nav-item"><a class="nav-link" href="../ecosystem/ecosystem-index.html">站点矩阵</a></li>
-                </ul>
+        </ul>
             </div>
         </div>
     </nav>
@@ -238,7 +231,7 @@
 
         <!-- Header -->
         <h1 class="section-title">💡 项目实例</h1>
-        <p class="text-muted mb-4">通过 OpenClaw 实现具体项目的经验分享</p>
+        <p class="text-muted mb-4">记录本站在网站搭建、多智能体架构与性能优化上的实践过程：方案选择、配置踩坑与调优结果，供同类项目参考。</p>
 
         <!-- 项目卡片 -->
         <div class="row g-3">
@@ -274,7 +267,7 @@
                         <span class="badge bg-warning text-dark">性能调优</span>
                         <span class="badge bg-secondary">资源管理</span>
                     </div>
-                    <p><strong>内容</strong>：623MB 降至 627MB 优化过程、fallbacks 精简、模型预加载机制</p>
+                    <p><strong>内容</strong>：fallbacks 精简、模型预加载机制与内存占用的调优过程</p>
                     <a href="performance.html" class="btn btn-outline-primary btn-sm mt-2">查看详情</a>
                 </div>
             </div>
@@ -375,9 +368,9 @@
 <script async src="https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js"></script>
       
 
-<script async src="https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js"></script>
+
       <script defer src="../assets/js/bootstrap.bundle.min.js"></script>
 <script defer src="../assets/js/main.js"></script>
-<script async src="https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js"></script>
+
   </body>
 </html>

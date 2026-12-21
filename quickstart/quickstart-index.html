@@ -195,14 +195,7 @@
     <script>(function(){try{var t=localStorage.getItem('theme');var d;if(t==='dark'){d=true}else if(t==='light'){d=false}else{d=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches}document.documentElement.setAttribute('data-bs-theme',d?'dark':'light')}catch(e){}})();</script>
         <link href="../assets/css/bootstrap.min.css" rel="stylesheet">
     <link href="../assets/css/common.css" rel="stylesheet">
-<style>
-.card-custom:hover { box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
-@media (max-width: 768px) {
-  .section-title { font-size: 1.5rem; margin: 2rem 0 1rem; }
-  .card-custom { padding: 1rem; position: relative; }
-  .btn-copy { position: static; width: 100%; margin-top: 5px; opacity: 1; }
-}
-</style>
+
 </head>
 <body>
     <!-- Navigation -->
@@ -217,11 +210,11 @@
             <li class="nav-item"><a class="nav-link" href="../index.html">首页</a></li>
             <li class="nav-item"><a class="nav-link" href="../showcase/index.html">作品展示</a></li>
             <li class="nav-item"><a class="nav-link" href="../tools/index.html">智能体工具</a></li>
+            <li class="nav-item"><a class="nav-link active" aria-current="page" href="../openclaw/index.html">OpenClaw 专区</a></li>
             <li class="nav-item"><a class="nav-link" href="../projects/projects-index.html">项目实例</a></li>
             <li class="nav-item"><a class="nav-link" href="../faq/faq-index.html">常见问题</a></li>
-            <li class="nav-item"><a class="nav-link active" aria-current="page" href="../openclaw/index.html">OpenClaw 专区</a></li>
             <li class="nav-item"><a class="nav-link" href="../ecosystem/ecosystem-index.html">站点矩阵</a></li>
-                </ul>
+        </ul>
             </div>
         </div>
     </nav>
@@ -238,23 +231,23 @@
 
         <!-- Header -->
         <h1 class="section-title">⚡ 常用指令</h1>
-        <p class="text-muted mb-4">快速上手 OpenClaw 的常用命令参考</p>
+        <p class="text-muted mb-4">常用命令速查与上手参考：启动停止、插件管理、系统维护、多员工调度与网络排查；点击指令旁的复制按钮即可写入剪贴板。</p>
 <!-- 指令分类 -->
 <div class="row g-3">
 
 <!-- 基本指令 -->
 <div class="col-lg-3 col-md-6">
 <div class="card-custom position-relative">
-<h5 class="text-primary mb-3">🔧 网关控制</h5>
+<h5 class="mb-3">🔧 网关控制</h5>
 <div class="d-grid gap-2">
 <div class="mb-1 small text-muted">启动网关服务</div>
-<button class="btn btn-outline-primary btn-sm btn-copy" onclick="copyCmd(this, 'openclaw gateway start')">openclaw gateway start</button>
+<button class="btn btn-outline-primary btn-sm" onclick="copyCmd(this, 'openclaw gateway start')">openclaw gateway start</button>
 <div class="mb-1 small text-muted">停止网关服务</div>
-<button class="btn btn-outline-primary btn-sm btn-copy" onclick="copyCmd(this, 'openclaw gateway stop')">openclaw gateway stop</button>
+<button class="btn btn-outline-primary btn-sm" onclick="copyCmd(this, 'openclaw gateway stop')">openclaw gateway stop</button>
 <div class="mb-1 small text-muted">重启网关服务</div>
-<button class="btn btn-outline-primary btn-sm btn-copy" onclick="copyCmd(this, 'openclaw gateway restart')">openclaw gateway restart</button>
+<button class="btn btn-outline-primary btn-sm" onclick="copyCmd(this, 'openclaw gateway restart')">openclaw gateway restart</button>
 <div class="mb-1 small text-muted">查看网关状态</div>
-<button class="btn btn-outline-primary btn-sm btn-copy" onclick="copyCmd(this, 'openclaw gateway status')">openclaw gateway status</button>
+<button class="btn btn-outline-primary btn-sm" onclick="copyCmd(this, 'openclaw gateway status')">openclaw gateway status</button>
 </div>
 </div>
 </div>
@@ -262,16 +255,16 @@
 <!-- 更新与版本 -->
 <div class="col-lg-3 col-md-6">
 <div class="card-custom position-relative">
-<h5 class="text-info mb-3">📋 更新与版本</h5>
+<h5 class="mb-3">📋 更新与版本</h5>
 <div class="d-grid gap-2">
 <div class="mb-1 small text-muted">检查更新</div>
-<button class="btn btn-outline-info btn-sm btn-copy" onclick="copyCmd(this, 'openclaw update status')">openclaw update status</button>
+<button class="btn btn-outline-info btn-sm" onclick="copyCmd(this, 'openclaw update status')">openclaw update status</button>
 <div class="mb-1 small text-muted">更新到最新版本</div>
-<button class="btn btn-outline-info btn-sm btn-copy" onclick="copyCmd(this, 'openclaw update --yes')">openclaw update --yes</button>
+<button class="btn btn-outline-info btn-sm" onclick="copyCmd(this, 'openclaw update --yes')">openclaw update --yes</button>
 <div class="mb-1 small text-muted">切换更新通道</div>
-<button class="btn btn-outline-info btn-sm btn-copy" onclick="copyCmd(this, 'openclaw update --channel stable')">openclaw update --channel</button>
+<button class="btn btn-outline-info btn-sm" onclick="copyCmd(this, 'openclaw update --channel stable')">openclaw update --channel</button>
 <div class="mb-1 small text-muted">显示版本信息</div>
-<button class="btn btn-outline-info btn-sm btn-copy" onclick="copyCmd(this, 'openclaw --version')">openclaw --version</button>
+<button class="btn btn-outline-info btn-sm" onclick="copyCmd(this, 'openclaw --version')">openclaw --version</button>
 </div>
 </div>
 </div>
@@ -279,16 +272,16 @@
 <!-- 模型管理 -->
 <div class="col-lg-3 col-md-6">
 <div class="card-custom position-relative">
-<h5 class="text-secondary mb-3">🤖 模型管理</h5>
+<h5 class="mb-3">🤖 模型管理</h5>
 <div class="d-grid gap-2">
 <div class="mb-1 small text-muted">列出已配置模型</div>
-<button class="btn btn-outline-secondary btn-sm btn-copy" onclick="copyCmd(this, 'openclaw models list')">openclaw models list</button>
+<button class="btn btn-outline-secondary btn-sm" onclick="copyCmd(this, 'openclaw models list')">openclaw models list</button>
 <div class="mb-1 small text-muted">查看模型状态</div>
-<button class="btn btn-outline-secondary btn-sm btn-copy" onclick="copyCmd(this, 'openclaw models status')">openclaw models status</button>
+<button class="btn btn-outline-secondary btn-sm" onclick="copyCmd(this, 'openclaw models status')">openclaw models status</button>
 <div class="mb-1 small text-muted">添加新模型</div>
-<button class="btn btn-outline-secondary btn-sm btn-copy" onclick="copyCmd(this, 'openclaw models scan')">openclaw models scan</button>
+<button class="btn btn-outline-secondary btn-sm" onclick="copyCmd(this, 'openclaw models scan')">openclaw models scan</button>
 <div class="mb-1 small text-muted">设置默认模型</div>
-<button class="btn btn-outline-secondary btn-sm btn-copy" onclick="copyCmd(this, 'openclaw models set <model_id>')">openclaw models set</button>
+<button class="btn btn-outline-secondary btn-sm" onclick="copyCmd(this, 'openclaw models set <model_id>')">openclaw models set</button>
 </div>
 </div>
 </div>
@@ -296,16 +289,16 @@
 <!-- 插件管理 -->
 <div class="col-lg-3 col-md-6">
 <div class="card-custom position-relative">
-<h5 class="text-success mb-3">📦 插件管理</h5>
+<h5 class="mb-3">📦 插件管理</h5>
 <div class="d-grid gap-2">
 <div class="mb-1 small text-muted">列出所有插件</div>
-<button class="btn btn-outline-success btn-sm btn-copy" onclick="copyCmd(this, 'openclaw plugins list')">openclaw plugins list</button>
+<button class="btn btn-outline-success btn-sm" onclick="copyCmd(this, 'openclaw plugins list')">openclaw plugins list</button>
 <div class="mb-1 small text-muted">安装插件</div>
-<button class="btn btn-outline-success btn-sm btn-copy" onclick="copyCmd(this, 'openclaw plugins install <name>')">openclaw plugins install</button>
+<button class="btn btn-outline-success btn-sm" onclick="copyCmd(this, 'openclaw plugins install <name>')">openclaw plugins install</button>
 <div class="mb-1 small text-muted">卸载插件</div>
-<button class="btn btn-outline-success btn-sm btn-copy" onclick="copyCmd(this, 'openclaw plugins uninstall <name>')">openclaw plugins uninstall</button>
+<button class="btn btn-outline-success btn-sm" onclick="copyCmd(this, 'openclaw plugins uninstall <name>')">openclaw plugins uninstall</button>
 <div class="mb-1 small text-muted">升级所有插件</div>
-<button class="btn btn-outline-success btn-sm btn-copy" onclick="copyCmd(this, 'openclaw plugins upgrade')">openclaw plugins upgrade</button>
+<button class="btn btn-outline-success btn-sm" onclick="copyCmd(this, 'openclaw plugins upgrade')">openclaw plugins upgrade</button>
 </div>
 </div>
 </div>
@@ -313,16 +306,16 @@
 <!-- 配置管理 -->
 <div class="col-lg-3 col-md-6">
 <div class="card-custom position-relative">
-<h5 class="text-warning mb-3">⚙️ 配置管理</h5>
+<h5 class="mb-3">⚙️ 配置管理</h5>
 <div class="d-grid gap-2">
 <div class="mb-1 small text-muted">获取配置值</div>
-<button class="btn btn-outline-warning btn-sm btn-copy" onclick="copyCmd(this, 'openclaw config get <path>')">openclaw config get</button>
+<button class="btn btn-outline-warning btn-sm" onclick="copyCmd(this, 'openclaw config get <path>')">openclaw config get</button>
 <div class="mb-1 small text-muted">设置配置值</div>
-<button class="btn btn-outline-warning btn-sm btn-copy" onclick="copyCmd(this, 'openclaw config set <path> <value>')">openclaw config set</button>
+<button class="btn btn-outline-warning btn-sm" onclick="copyCmd(this, 'openclaw config set <path> <value>')">openclaw config set</button>
 <div class="mb-1 small text-muted">验证配置文件</div>
-<button class="btn btn-outline-warning btn-sm btn-copy" onclick="copyCmd(this, 'openclaw config validate')">openclaw config validate</button>
+<button class="btn btn-outline-warning btn-sm" onclick="copyCmd(this, 'openclaw config validate')">openclaw config validate</button>
 <div class="mb-1 small text-muted">重置所有配置</div>
-<button class="btn btn-outline-warning btn-sm btn-copy" onclick="copyCmd(this, 'openclaw config reset')">openclaw config reset</button>
+<button class="btn btn-outline-warning btn-sm" onclick="copyCmd(this, 'openclaw config reset')">openclaw config reset</button>
 </div>
 </div>
 </div>
@@ -330,16 +323,16 @@
 <!-- 系统状态 -->
 <div class="col-lg-3 col-md-6">
 <div class="card-custom position-relative">
-<h5 class="text-danger mb-3">📊 系统状态</h5>
+<h5 class="mb-3">📊 系统状态</h5>
 <div class="d-grid gap-2">
 <div class="mb-1 small text-muted">查看运行状态</div>
-<button class="btn btn-outline-danger btn-sm btn-copy" onclick="copyCmd(this, 'openclaw status')">openclaw status</button>
+<button class="btn btn-outline-danger btn-sm" onclick="copyCmd(this, 'openclaw status')">openclaw status</button>
 <div class="mb-1 small text-muted">深度健康检查</div>
-<button class="btn btn-outline-danger btn-sm btn-copy" onclick="copyCmd(this, 'openclaw status --deep')">openclaw status --deep</button>
+<button class="btn btn-outline-danger btn-sm" onclick="copyCmd(this, 'openclaw status --deep')">openclaw status --deep</button>
 <div class="mb-1 small text-muted">查看详细状态</div>
-<button class="btn btn-outline-danger btn-sm btn-copy" onclick="copyCmd(this, 'openclaw status --all')">openclaw status --all</button>
+<button class="btn btn-outline-danger btn-sm" onclick="copyCmd(this, 'openclaw status --all')">openclaw status --all</button>
 <div class="mb-1 small text-muted">健康诊断修复</div>
-<button class="btn btn-outline-danger btn-sm btn-copy" onclick="copyCmd(this, 'openclaw doctor --fix')">openclaw doctor --fix</button>
+<button class="btn btn-outline-danger btn-sm" onclick="copyCmd(this, 'openclaw doctor --fix')">openclaw doctor --fix</button>
 </div>
 </div>
 </div>
@@ -347,16 +340,16 @@
 <!-- 日志与调试 -->
 <div class="col-lg-3 col-md-6">
 <div class="card-custom position-relative">
-<h5 class="text-dark mb-3">🔍 日志与调试</h5>
+<h5 class="mb-3">🔍 日志与调试</h5>
 <div class="d-grid gap-2">
 <div class="mb-1 small text-muted">查看最近日志</div>
-<button class="btn btn-outline-dark btn-sm btn-copy" onclick="copyCmd(this, 'openclaw logs --limit 100')">openclaw logs --limit</button>
+<button class="btn btn-outline-dark btn-sm" onclick="copyCmd(this, 'openclaw logs --limit 100')">openclaw logs --limit</button>
 <div class="mb-1 small text-muted">实时跟踪日志</div>
-<button class="btn btn-outline-dark btn-sm btn-copy" onclick="copyCmd(this, 'openclaw logs --follow')">openclaw logs --follow</button>
+<button class="btn btn-outline-dark btn-sm" onclick="copyCmd(this, 'openclaw logs --follow')">openclaw logs --follow</button>
 <div class="mb-1 small text-muted">JSON格式输出</div>
-<button class="btn btn-outline-dark btn-sm btn-copy" onclick="copyCmd(this, 'openclaw logs --json --limit 50')">openclaw logs --json</button>
+<button class="btn btn-outline-dark btn-sm" onclick="copyCmd(this, 'openclaw logs --json --limit 50')">openclaw logs --json</button>
 <div class="mb-1 small text-muted">重置系统</div>
-<button class="btn btn-outline-dark btn-sm btn-copy" onclick="copyCmd(this, 'openclaw reset --scope full --yes')">openclaw reset</button>
+<button class="btn btn-outline-dark btn-sm" onclick="copyCmd(this, 'openclaw reset --scope full --yes')">openclaw reset</button>
 </div>
 </div>
 </div>
@@ -364,16 +357,16 @@
 <!-- 数据管理 -->
 <div class="col-lg-3 col-md-6">
 <div class="card-custom position-relative">
-<h5 class="text-purple mb-3" style="color:#6f42c1;">💾 数据管理</h5>
+<h5 class="mb-3">💾 数据管理</h5>
 <div class="d-grid gap-2">
 <div class="mb-1 small text-muted">创建备份</div>
-<button class="btn btn-outline-purple btn-sm btn-copy" onclick="copyCmd(this, 'openclaw backup create')">openclaw backup create</button>
+<button class="btn btn-outline-secondary btn-sm" onclick="copyCmd(this, 'openclaw backup create')">openclaw backup create</button>
 <div class="mb-1 small text-muted">列出备份</div>
-<button class="btn btn-outline-purple btn-sm btn-copy" onclick="copyCmd(this, 'openclaw backup list')">openclaw backup list</button>
+<button class="btn btn-outline-secondary btn-sm" onclick="copyCmd(this, 'openclaw backup list')">openclaw backup list</button>
 <div class="mb-1 small text-muted">查看会话列表</div>
-<button class="btn btn-outline-purple btn-sm btn-copy" onclick="copyCmd(this, 'openclaw sessions')">openclaw sessions</button>
+<button class="btn btn-outline-secondary btn-sm" onclick="copyCmd(this, 'openclaw sessions')">openclaw sessions</button>
 <div class="mb-1 small text-muted">搜索记忆文件</div>
-<button class="btn btn-outline-purple btn-sm btn-copy" onclick="copyCmd(this, 'openclaw memory search <query>')">openclaw memory search</button>
+<button class="btn btn-outline-secondary btn-sm" onclick="copyCmd(this, 'openclaw memory search <query>')">openclaw memory search</button>
 </div>
 </div>
 </div>
@@ -452,49 +445,7 @@
   
 
     <!-- Copy Script (Simplified version for demo pages) -->
-    <script>
-    function copyCmd(btn, cmd) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(cmd).then(function() {
-                const originalText = btn.textContent;
-                btn.textContent = '✓ 已复制';
-                btn.classList.add('success');
-                setTimeout(function() {
-                    btn.textContent = originalText;
-                    btn.classList.remove('success');
-                }, 1500);
-            }).catch(function() {
-                fallbackCopy(btn, cmd);
-            });
-        } else {
-            fallbackCopy(btn, cmd);
-        }
-    }
-
-    function fallbackCopy(btn, cmd) {
-        const textarea = document.createElement('textarea');
-        textarea.value = cmd;
-        textarea.style.position = 'fixed';
-        textarea.style.top = '0';
-        textarea.style.left = '0';
-        document.body.appendChild(textarea);
-        textarea.focus();
-        textarea.select();
-        try {
-            document.execCommand('copy');
-            const originalText = btn.textContent;
-            btn.textContent = '✓ 已复制';
-            btn.classList.add('success');
-            setTimeout(function() {
-                btn.textContent = originalText;
-                btn.classList.remove('success');
-            }, 1500);
-        } catch (e) {
-            btn.textContent = '复制失败';
-        }
-        document.body.removeChild(textarea);
-    }
-    </script>
+    
     
 
       
@@ -520,9 +471,9 @@
 <script async src="https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js"></script>
       
 
-<script async src="https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js"></script>
+
       <script defer src="../assets/js/bootstrap.bundle.min.js"></script>
 <script defer src="../assets/js/main.js"></script>
-<script async src="https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js"></script>
+
   </body>
 </html>

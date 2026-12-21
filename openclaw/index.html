@@ -29,14 +29,14 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto">
-                <li class="nav-item"><a class="nav-link" href="../index.html">首页</a></li>
-                <li class="nav-item"><a class="nav-link" href="../showcase/index.html">作品展示</a></li>
-                <li class="nav-item"><a class="nav-link" href="../tools/index.html">智能体工具</a></li>
-                <li class="nav-item"><a class="nav-link" href="../projects/projects-index.html">项目实例</a></li>
-                <li class="nav-item"><a class="nav-link" href="../faq/faq-index.html">常见问题</a></li>
-                <li class="nav-item"><a class="nav-link active" aria-current="page" href="index.html">OpenClaw 专区</a></li>
-                <li class="nav-item"><a class="nav-link" href="../ecosystem/ecosystem-index.html">站点矩阵</a></li>
-            </ul>
+            <li class="nav-item"><a class="nav-link" href="../index.html">首页</a></li>
+            <li class="nav-item"><a class="nav-link" href="../showcase/index.html">作品展示</a></li>
+            <li class="nav-item"><a class="nav-link" href="../tools/index.html">智能体工具</a></li>
+            <li class="nav-item"><a class="nav-link active" aria-current="page" href="../openclaw/index.html">OpenClaw 专区</a></li>
+            <li class="nav-item"><a class="nav-link" href="../projects/projects-index.html">项目实例</a></li>
+            <li class="nav-item"><a class="nav-link" href="../faq/faq-index.html">常见问题</a></li>
+            <li class="nav-item"><a class="nav-link" href="../ecosystem/ecosystem-index.html">站点矩阵</a></li>
+        </ul>
         </div>
     </div>
 </nav>
@@ -52,6 +52,42 @@
     <h1 class="section-title">OpenClaw 专区</h1>
     <p class="text-muted mb-4">本专区集中收录本站对开源智能体 OpenClaw 的个人整理与实践记录：版本发行、发展史、部署经验、常见问题与指令上手。专区内容为个人经验汇总，非 OpenClaw 官方发布。</p>
 
+    <!-- 常用指令速查：命令摘自指令上手页，点击复制；完整命令见指令汇总 -->
+    <section class="mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h2 class="section-title mb-0">⚡ 常用指令速查</h2>
+            <a href="../quickstart/quickstart-index.html" class="btn btn-sm btn-outline-primary">全部指令 →</a>
+        </div>
+        <p class="text-muted very-small mb-3">基于 Windows，在 CMD / PowerShell 中执行；点击「复制」写入剪贴板。</p>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="cmd"><code>openclaw start</code><button class="copy-btn" onclick="copyCmd(this,'openclaw start')">复制</button></div>
+                <small class="text-muted">启动网关服务</small>
+            </div>
+            <div class="col-md-6">
+                <div class="cmd"><code>openclaw stop</code><button class="copy-btn" onclick="copyCmd(this,'openclaw stop')">复制</button></div>
+                <small class="text-muted">停止网关服务</small>
+            </div>
+            <div class="col-md-6">
+                <div class="cmd"><code>openclaw gateway restart</code><button class="copy-btn" onclick="copyCmd(this,'openclaw gateway restart')">复制</button></div>
+                <small class="text-muted">重启网关（更改配置后）</small>
+            </div>
+            <div class="col-md-6">
+                <div class="cmd"><code>openclaw doctor</code><button class="copy-btn" onclick="copyCmd(this,'openclaw doctor')">复制</button></div>
+                <small class="text-muted">健康检查，诊断常见问题</small>
+            </div>
+            <div class="col-md-6">
+                <div class="cmd"><code>openclaw plugins list</code><button class="copy-btn" onclick="copyCmd(this,'openclaw plugins list')">复制</button></div>
+                <small class="text-muted">查看已安装插件</small>
+            </div>
+            <div class="col-md-6">
+                <div class="cmd"><code>openclaw agent list</code><button class="copy-btn" onclick="copyCmd(this,'openclaw agent list')">复制</button></div>
+                <small class="text-muted">列出已配置的机器人员工</small>
+            </div>
+        </div>
+    </section>
+
+    <h2 class="section-title">专区目录</h2>
     <div class="row g-3">
         <div class="col-md-6">
             <div class="solution-card">

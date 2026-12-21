@@ -108,6 +108,29 @@
     }
   };
 
+  /* 从指定 code-block 容器 id 中读取 code 文本并复制（gateway 步骤命令） */
+  window.copyCode = function (elementId) {
+    var block = document.getElementById(elementId);
+    if (!block) return;
+    var code = block.querySelector('code');
+    var btn = block.querySelector('.copy-btn');
+    var text = code ? code.innerText : '';
+    if (!btn) {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showCopyState(btn, true);
+      }).catch(function () { fallbackCopy(btn, text); });
+    } else {
+      fallbackCopy(btn, text);
+    }
+  };
+
+  /* 旧页面别名：兼容 onclick="copy(this,'...')" */
+  window.copy = window.copyCmd;
+
   /* ---------- 访问计数兜底：第三方脚本失败时显示 — ---------- */
   function initCounter() {
     var ids = ['busuanzi_today_uv', 'busuanzi_today_pv', 'busuanzi_site_uv', 'busuanzi_site_pv'];

@@ -247,8 +247,99 @@ pre {
 }
 pre code { background: none; padding: 0; border: none; color: inherit; }
 /* div 形式代码块 */
-.code-block { background: var(--code-bg); color: var(--text-1); padding: 0.85rem 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; margin: 0.5rem 0; border: 1px solid var(--border); }
+.code-block { background: var(--code-bg); color: var(--text-1); padding: 0.85rem 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; margin: 0.5rem 0; border: 1px solid var(--border); position: relative; }
 .code-block code { background: none; padding: 0; color: inherit; }
+.code-block .copy-btn {
+  position: absolute; top: 0.5rem; right: 0.5rem;
+  background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border);
+}
+.code-block .copy-btn:hover { background: var(--primary); color: #fff; }
+.code-block .copy-btn.copied { background: #198754; color: #fff; }
+
+/* ============ 占位/待补卡片 ============ */
+.coming-soon {
+  background: var(--surface); border-left: 4px solid #198754;
+  padding: 1.5rem; margin: 1.5rem 0; border-radius: 0 0.5rem 0.5rem 0;
+  box-shadow: var(--shadow-sm);
+}
+.coming-soon h4 { color: var(--primary); margin-bottom: 0.75rem; }
+.coming-soon ul { margin-top: 0.75rem; }
+
+/* ============ 版本/版本卡片辅助 ============ */
+.edition-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 1.5rem; margin-bottom: 1.5rem;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.edition-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.badge-free { background-color: #28a745; color: #fff; }
+.badge-commercial { background-color: #ffc107; color: #212529; }
+.badge-community { background-color: #17a2b8; color: #fff; }
+.badge-custom { background-color: var(--accent); color: #fff; }
+.badge.fail { background-color: #dc3542; color: #fff; }
+.badge.success { background-color: #198754; color: #fff; }
+.badge.warn { background-color: #ffc107; color: #212529; }
+
+/* 卡片标题跟随主题文字色，避免暗色下 text-dark 等 Bootstrap 色不可读 */
+.card-custom h5, .card-custom h3, .card-custom h4 { color: var(--text-1); }
+
+/* ============ 提示框（目录/结论/注意） ============ */
+.note {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-left: 4px solid var(--primary); border-radius: 10px;
+  padding: 0.9rem 1.1rem; margin: 1rem 0; color: var(--text-1);
+}
+.note strong { color: var(--text-1); }
+.version-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-1); }
+.comparison-table th { background-color: var(--primary); color: #fff; }
+
+/* ============ 页面导语 / 目录 ============ */
+.subhead { color: var(--text-2); margin: -0.5rem 0 1.25rem; }
+.toc { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; margin: 1.25rem 0; }
+.toc h2 { font-size: 1.05rem; margin-bottom: 0.5rem; }
+.toc ul { margin-bottom: 0; }
+
+/* ============ FAQ 问答条目 ============ */
+.faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; box-shadow: var(--shadow-sm); }
+.faq-question { font-weight: 600; color: var(--text-1); margin-bottom: 0.6rem; display: flex; justify-content: space-between; gap: 0.75rem; }
+.faq-question .icon { color: var(--text-2); flex: none; }
+.faq-answer { color: var(--text-1); }
+.faq-answer p { margin-bottom: 0.6rem; }
+.badge.warning { background-color: #ffc107; color: #212529; }
+.badge.solved { background-color: #198754; color: #fff; }
+
+/* ============ 信息框 / 提示框变体 ============ */
+.info-box, .info { background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 10px; padding: 1rem 1.15rem; margin: 1rem 0; }
+.info-box h4, .info h4 { font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--text-1); }
+.date { color: var(--text-2); font-size: 0.85rem; margin-bottom: 1rem; }
+.warning-box { background: var(--primary-soft); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 1rem 1.15rem; margin: 1rem 0; }
+.warning-box h4 { font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--text-1); }
+.error-box { background: rgba(220, 53, 69, 0.08); border: 1px solid var(--border); border-left: 4px solid #dc3542; border-radius: 10px; padding: 1rem 1.15rem; margin: 1rem 0; color: var(--text-1); }
+.check-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.15rem; margin-bottom: 1rem; }
+.check-item h4 { font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--text-1); }
+td.good, .good { color: #198754; font-weight: 600; }
+
+/* ============ 版本历史时间线（item 变体） ============ */
+.timeline-item { position: relative; padding-left: 28px; margin-bottom: 1.25rem; }
+.timeline-dot { position: absolute; left: -24px; top: 6px; width: 12px; height: 12px; background: var(--accent); border-radius: 50%; border: 2px solid var(--surface); }
+.timeline-content h6 { color: var(--text-1); margin-bottom: 0.25rem; }
+.timeline-content small { color: var(--text-2); }
+
+/* ============ 站点矩阵卡片 ============ */
+.site-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 1.5rem; margin-bottom: 1rem; box-shadow: var(--shadow-sm);
+  transition: transform 0.2s, box-shadow 0.2s; height: 100%; text-align: center;
+}
+.site-card .icon { font-size: 2rem; margin-bottom: 0.5rem; }
+.site-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.site-card h5 { color: var(--text-1); margin-bottom: 0.5rem; }
+.site-card .btn { margin-top: 0.5rem; }
+
+/* ============ 选项卡（历史时间线） ============ */
+.nav-tabs { margin-bottom: 1.5rem; }
+.nav-tabs .nav-link { color: var(--text-2); }
+.nav-tabs .nav-link.active { background: var(--surface); border-color: var(--border) var(--border) var(--surface); color: var(--text-1); }
 code { overflow-wrap: anywhere; word-break: break-word; }
 /* 表格横向滚动容器 */
 .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -304,6 +395,35 @@ hr { border-color: var(--border); }
 .btn-copy:active { filter: brightness(0.9); }
 @media (max-width: 768px) {
   .btn-copy { position: static; width: 100%; margin-top: 6px; opacity: 1; }
+}
+
+/* ============ 命令速查块（指令页 / 专区速查） ============ */
+.cmd {
+  display: flex; align-items: center; gap: 0.6rem;
+  background: var(--code-bg); border: 1px solid var(--border);
+  border-radius: 8px; padding: 0.55rem 0.75rem; margin: 0.5rem 0;
+}
+.cmd code {
+  background: none; padding: 0; flex: 1; min-width: 0;
+  overflow-x: auto; white-space: nowrap; color: var(--text-1);
+}
+.copy-btn {
+  flex: none; padding: 0.25rem 0.7rem; font-size: 0.75rem;
+  background: var(--primary); color: #fff; border: none; border-radius: 6px; cursor: pointer;
+  transition: filter 0.2s;
+}
+.copy-btn:hover { filter: brightness(1.08); }
+.copy-btn.copied { background: #198754; }
+.category { margin-bottom: 1.5rem; }
+.category h2 { font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--text-1); }
+.tip {
+  background: var(--primary-soft); border: 1px solid var(--border);
+  border-left: 4px solid var(--primary); border-radius: 10px; padding: 0.9rem 1.1rem; margin: 1rem 0;
+}
+.tip h4 { margin-bottom: 0.35rem; font-size: 0.95rem; }
+@media (max-width: 576px) {
+  .cmd { flex-wrap: wrap; }
+  .cmd code { white-space: normal; overflow-x: visible; }
 }
 
 /* ============ 页脚 ============ */

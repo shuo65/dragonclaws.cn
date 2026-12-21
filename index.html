@@ -55,14 +55,14 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
-                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="index.html">首页</a></li>
-                    <li class="nav-item"><a class="nav-link" href="showcase/index.html">作品展示</a></li>
-                    <li class="nav-item"><a class="nav-link" href="tools/index.html">智能体工具</a></li>
-                    <li class="nav-item"><a class="nav-link" href="projects/projects-index.html">项目实例</a></li>
-                    <li class="nav-item"><a class="nav-link" href="faq/faq-index.html">常见问题</a></li>
-                    <li class="nav-item"><a class="nav-link" href="openclaw/index.html">OpenClaw 专区</a></li>
-                    <li class="nav-item"><a class="nav-link" href="ecosystem/ecosystem-index.html">站点矩阵</a></li>
-                </ul>
+            <li class="nav-item"><a class="nav-link active" aria-current="page" href="index.html">首页</a></li>
+            <li class="nav-item"><a class="nav-link" href="showcase/index.html">作品展示</a></li>
+            <li class="nav-item"><a class="nav-link" href="tools/index.html">智能体工具</a></li>
+            <li class="nav-item"><a class="nav-link" href="openclaw/index.html">OpenClaw 专区</a></li>
+            <li class="nav-item"><a class="nav-link" href="projects/projects-index.html">项目实例</a></li>
+            <li class="nav-item"><a class="nav-link" href="faq/faq-index.html">常见问题</a></li>
+            <li class="nav-item"><a class="nav-link" href="ecosystem/ecosystem-index.html">站点矩阵</a></li>
+        </ul>
             </div>
         </div>
     </nav>
@@ -88,7 +88,35 @@
     </section>
 
     <main class="container">
-        <!-- 智能体工具库 -->
+        <!-- 临时置顶：作品展示；后续按规划移到「项目实例」板块之后，导航顺序同步调整 -->
+        <section id="showcase">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h2 class="section-title mb-0"><a href="showcase/index.html">作品展示</a></h2>
+                <a href="showcase/index.html" class="btn btn-sm btn-outline-primary">查看全部 →</a>
+            </div>
+            <p class="text-muted mb-3">孩子在 AI 辅助下做的小游戏，点开即玩，版本持续更新。</p>
+            <div id="sc-grid" class="sc-grid" data-base="home" data-limit="6" data-url="showcase/data.json">
+                <article class="sc-card" data-id="iron-forge">
+                    <div class="sc-cover"><span class="sc-emoji">⚔️</span></div>
+                    <div class="sc-body">
+                        <div class="sc-badges">
+                            <span class="badge bg-primary">HTML5 小游戏</span>
+                            <span class="badge bg-secondary">Roguelike</span>
+                            <span class="badge bg-warning text-dark">v1.0</span>
+                        </div>
+                        <h3 class="sc-title">铁剑工坊 · 锻魂</h3>
+                        <p class="sc-tagline">打铁锻造 Roguelike，反复锻造升级，失败三天变成剑柄装饰。</p>
+                        <div class="sc-meta">✍️ 圣恩 · 📅 2026-12-21</div>
+                        <div class="sc-actions">
+                            <a class="btn btn-primary btn-sm" href="showcase/games/iron-forge.html" target="_blank" rel="noopener noreferrer">▶ 运行</a>
+                            <a class="btn btn-outline-primary btn-sm" href="showcase/detail.html?id=iron-forge">详情</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            <p class="sc-note">📌 作品由孩子在 AI 辅助下制作，发布前经审核；以昵称展示，不包含个人信息。</p>
+        </section>
+
         <section id="tools">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <h2 class="section-title mb-0"><a href="tools/index.html">智能体工具库</a></h2>
@@ -149,36 +177,6 @@
             </div>
         </section>
 
-        <!-- 作品展示 -->
-        <section id="showcase">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <h2 class="section-title mb-0"><a href="showcase/index.html">作品展示</a></h2>
-                <a href="showcase/index.html" class="btn btn-sm btn-outline-primary">查看全部 →</a>
-            </div>
-            <p class="text-muted mb-3">孩子在 AI 辅助下做的小游戏，点开即玩，版本持续更新。</p>
-            <div id="sc-grid" class="sc-grid" data-base="home" data-limit="6" data-url="showcase/data.json">
-                <article class="sc-card" data-id="iron-forge">
-                    <div class="sc-cover"><span class="sc-emoji">⚔️</span></div>
-                    <div class="sc-body">
-                        <div class="sc-badges">
-                            <span class="badge bg-primary">HTML5 小游戏</span>
-                            <span class="badge bg-secondary">Roguelike</span>
-                            <span class="badge bg-warning text-dark">v1.0</span>
-                        </div>
-                        <h3 class="sc-title">铁剑工坊 · 锻魂</h3>
-                        <p class="sc-tagline">打铁锻造 Roguelike，反复锻造升级，失败三天变成剑柄装饰。</p>
-                        <div class="sc-meta">✍️ 圣恩 · 📅 2026-12-21</div>
-                        <div class="sc-actions">
-                            <a class="btn btn-primary btn-sm" href="showcase/games/iron-forge.html" target="_blank" rel="noopener noreferrer">▶ 运行</a>
-                            <a class="btn btn-outline-primary btn-sm" href="showcase/detail.html?id=iron-forge">详情</a>
-                        </div>
-                    </div>
-                </article>
-            </div>
-            <p class="sc-note">📌 作品由孩子在 AI 辅助下制作，发布前经审核；以昵称展示，不包含个人信息。</p>
-        </section>
-
-        <!-- OpenClaw 专区 -->
         <section id="zone">
             <h2 class="section-title"><a href="openclaw/index.html">OpenClaw 专区</a></h2>
             <p class="text-muted mb-3">本站对开源智能体 OpenClaw 的个人整理与实践：版本发行、发展史、部署经验、常见问题与指令上手。专区内容为个人经验汇总，非官方发布。</p>
@@ -200,7 +198,6 @@
             </div>
         </section>
 
-        <!-- 项目实例 -->
         <section id="projects">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <h2 class="section-title mb-0"><a href="projects/projects-index.html">项目实例</a></h2>
@@ -232,7 +229,45 @@
             </div>
         </section>
 
-        <!-- 站点矩阵（入口下调） -->
+        <!-- 常见问题 -->
+        <section id="faq">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h2 class="section-title mb-0"><a href="faq/faq-index.html">常见问题</a></h2>
+                <a href="faq/faq-index.html" class="btn btn-sm btn-outline-primary">查看全部 →</a>
+            </div>
+            <p class="text-muted mb-3">网关、网络、模型配置与内存占用等高频故障的排查记录。</p>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="solution-card">
+                        <h4 class="solution-title">🦞 网关中文路径乱码闪退</h4>
+                        <p class="text-muted very-small">Windows 用户名含中文导致网关闪退、restart 超时；改用纯英文安装路径。</p>
+                        <a href="faq/gateway.html" class="btn btn-sm btn-outline-primary">查看</a>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="solution-card">
+                        <h4 class="solution-title">📶 网络连接失败</h4>
+                        <p class="text-muted very-small">连接失败或 API 超时：网络自检、代理配置与镜像源切换排查。</p>
+                        <a href="faq/network.html" class="btn btn-sm btn-outline-primary">查看</a>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="solution-card">
+                        <h4 class="solution-title">🤖 模型配置错误</h4>
+                        <p class="text-muted very-small">模型不显示或 400/401：providers 配置与 models.json 需同步更新。</p>
+                        <a href="faq/models.html" class="btn btn-sm btn-outline-primary">查看</a>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="solution-card">
+                        <h4 class="solution-title">💾 内存占用过高</h4>
+                        <p class="text-muted very-small">fallbacks 预加载过多导致内存高企；精简备用模型列表。</p>
+                        <a href="faq/memory.html" class="btn btn-sm btn-outline-primary">查看</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <section id="ecosystem">
             <h2 class="section-title"><a href="ecosystem/ecosystem-index.html">站点矩阵</a></h2>
             <p class="text-muted mb-3">龙爪中国网旗下子站，保留至 2027 年 3 月域名到期；相关域名均出售中。</p>
