@@ -29,6 +29,34 @@
           "note": "首版；按要求去掉「重新开始」按钮。"
         }
       ]
+    },
+    {
+      "id": "bullet-survival",
+      "slug": "bullet-survival",
+      "title": "弹幕生存 · 滑屏射击",
+      "emoji": "🔫",
+      "kind": "HTML5 小游戏",
+      "category": "弹幕射击",
+      "tool": "DeepSeek",
+      "author": {
+        "nickname": "圣恩",
+        "age": 12,
+        "role": "小学六年级学生"
+      },
+      "version": "v1.0",
+      "date": "2026-12-21",
+      "order": 2,
+      "status": "published",
+      "tagline": "滑动屏幕射击求生，击杀升级，每 5 级遭遇高血量 Boss。",
+      "description": "竖屏弹幕射击：滑动主角移动并自动射击小怪；击杀积累经验升级，每 5 级出现一名 Boss——血量为小怪 500 倍，击杀可得 10 倍经验，需要持续输出才能击败。",
+      "playUrl": "games/bullet-survival.html",
+      "versions": [
+        {
+          "version": "v1.0",
+          "date": "2026-12-21",
+          "note": "首版；Boss 血量为小怪 500 倍、击杀 10 倍经验，每 5 级刷新一名 Boss。"
+        }
+      ]
     }
   ]
 }

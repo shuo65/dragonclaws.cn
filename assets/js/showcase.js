@@ -124,7 +124,7 @@
       '<div class="sc-share-row">' +
       '<a class="btn btn-primary btn-sm" href="games/' + esc(w.slug) + '.html" target="_blank" rel="noopener noreferrer">▶ 在线试玩</a>' +
       '<button type="button" class="btn btn-outline-primary btn-sm" id="sc-share-btn">分享链接</button>' +
-      '<button type="button" class="btn btn-outline-primary btn-sm" id="sc-qr-btn">二维码</button>' +
+      '<button type="button" class="btn btn-outline-primary btn-sm" id="sc-qr-btn">下载二维码</button>' +
       '</div>' +
       '</div></div>';
 
@@ -153,9 +153,102 @@
     }
   }
 
+  function wrapLines(ctx, text, maxWidth, size, weight) {
+    ctx.font = weight + ' ' + size + 'px sans-serif';
+    const lines = [];
+    let line = '';
+    for (const ch of String(text)) {
+      if (ch === '\n') { lines.push(line); line = ''; continue; }
+      const test = line + ch;
+      if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = ch; }
+      else line = test;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function buildQrCard(w, url) {
+    return new Promise(function (resolve, reject) {
+      const holder = document.createElement('div');
+      holder.style.display = 'none';
+      document.body.appendChild(holder);
+      new QRCode(holder, {
+        text: url,
+        width: 320,
+        height: 320,
+        colorDark: '#1f202a',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      setTimeout(function () {
+        try {
+          const qr = holder.querySelector('canvas');
+          if (!qr) throw new Error('no qr canvas');
+          const W = 640, pad = 36;
+          const probe = document.createElement('canvas').getContext('2d');
+          const titleLines = wrapLines(probe, w.title, W - pad * 2, 30, 'bold');
+          const author = w.author ? (w.author.nickname || '匿名') : '匿名';
+          const sub = '作者：' + author + '　·　' + (w.version || '');
+          const urlLines = wrapLines(probe, url, W - pad * 2, 16, 'normal');
+          const titleH = titleLines.length * 38;
+          const subH = 26, qrSize = 340, siteH = 30;
+          const urlH = urlLines.length * 22;
+          const H = pad + titleH + subH + 24 + qrSize + 20 + siteH + 12 + urlH + pad;
+          const c = document.createElement('canvas');
+          c.width = W; c.height = H;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#2A5CAA';
+          ctx.fillRect(0, 0, W, 10);
+          ctx.textAlign = 'center';
+          // 标题
+          ctx.fillStyle = '#1f202a';
+          titleLines.forEach(function (line, i) {
+            ctx.font = 'bold 30px sans-serif';
+            ctx.fillText(line, W / 2, pad + 30 + i * 38);
+          });
+          // 作者 / 版本
+          ctx.font = '18px sans-serif';
+          ctx.fillStyle = '#6b7280';
+          ctx.fillText(sub, W / 2, pad + titleH + 18);
+          // 二维码
+          const qy = pad + titleH + subH + 24;
+          ctx.drawImage(qr, (W - qrSize) / 2, qy, qrSize, qrSize);
+          // 站点名
+          ctx.font = 'bold 22px sans-serif';
+          ctx.fillStyle = '#2A5CAA';
+          const sy = qy + qrSize + 20;
+          ctx.fillText('龙爪中国网', W / 2, sy + 22);
+          // 网址
+          ctx.font = '16px sans-serif';
+          ctx.fillStyle = '#6b7280';
+          urlLines.forEach(function (line, i) {
+            ctx.fillText(line, W / 2, sy + siteH + 12 + i * 22);
+          });
+          holder.remove();
+          resolve(c);
+        } catch (e) {
+          holder.remove();
+          reject(e);
+        }
+      }, 80);
+    });
+  }
+
+  function qrFileName(w, url) {
+    const author = w.author ? (w.author.nickname || '匿名') : '匿名';
+    const clean = function (s) {
+      return String(s).replace(/[\\/:*?"<>|#&]+/g, '_').replace(/\s+/g, ' ').trim();
+    };
+    const u = url.replace(/^https?:\/\//, '');
+    return clean(w.title) + '（' + clean(author) + '）' + clean(w.version || 'v1.0') + ' 龙爪中国网 ' + clean(u) + '.png';
+  }
+
   function bindShare(w) {
     const shareText = w.title + '｜' + (w.tagline || '');
     const url = currentUrl();
+    let qrCard = null;
 
     document.getElementById('sc-share-btn').addEventListener('click', async function () {
       if (navigator.share) {
@@ -178,15 +271,16 @@
         return;
       }
       qrBox.innerHTML = '';
-      new QRCode(qrBox, {
-        text: url,
-        width: 180,
-        height: 180,
-        colorDark: '#1f202a',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M
+      buildQrCard(w, url).then(function (canvas) {
+        qrCard = canvas;
+        const img = document.createElement('img');
+        img.src = canvas.toDataURL('image/png');
+        img.alt = '作品二维码';
+        qrBox.appendChild(img);
+        mask.classList.add('show');
+      }).catch(function () {
+        toast('二维码生成失败，可复制链接分享');
       });
-      mask.classList.add('show');
     });
     document.getElementById('sc-qr-close').addEventListener('click', function () {
       mask.classList.remove('show');
@@ -195,11 +289,10 @@
       if (e.target === mask) mask.classList.remove('show');
     });
     document.getElementById('sc-qr-download').addEventListener('click', function () {
-      const canvas = qrBox.querySelector('canvas');
-      if (!canvas) { toast('二维码尚未生成'); return; }
+      if (!qrCard) { toast('二维码尚未生成'); return; }
       const a = document.createElement('a');
-      a.href = canvas.toDataURL('image/png');
-      a.download = w.slug + '-qrcode.png';
+      a.href = qrCard.toDataURL('image/png');
+      a.download = qrFileName(w, url);
       a.click();
     });
   }

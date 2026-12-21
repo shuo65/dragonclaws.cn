@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>弹幕生存 · 滑屏射击</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: #0a0f1e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            touch-action: none;
+            overflow: hidden;
+        }
+        .game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            max-width: 600px;
+            max-height: 900px;
+            background: #141a2b;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        .hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            color: #eef5ff;
+            font-weight: 600;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+            pointer-events: none;
+            z-index: 10;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+        }
+        .hud span {
+            background: rgba(10, 20, 40, 0.7);
+            padding: 6px 14px;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .skill-panel {
+            position: absolute;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(5, 10, 22, 0.88);
+            backdrop-filter: blur(10px);
+            z-index: 30;
+            padding: 24px;
+            gap: 18px;
+            pointer-events: none;
+        }
+        .skill-panel.active {
+            display: flex;
+            pointer-events: auto;
+        }
+        .skill-title {
+            color: #fff;
+            font-size: 26px;
+            font-weight: 800;
+            text-shadow: 0 0 20px #4a7fff;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+        .skill-subtitle {
+            color: #b8ccff;
+            font-size: 14px;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+        .skill-cards {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            max-width: 540px;
+        }
+        .skill-card {
+            width: 130px;
+            height: 156px;
+            background: linear-gradient(145deg, #1e2b4a, #121b30);
+            border-radius: 18px;
+            border: 2px solid #3a5f9e;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.15s;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.5);
+            padding: 10px;
+            text-align: center;
+            position: relative;
+        }
+        .skill-card:hover, .skill-card:active {
+            transform: scale(1.03);
+            border-color: #7aa9ff;
+            box-shadow: 0 0 30px #2e5fcf;
+        }
+        .skill-card.selected {
+            border-color: #4cd964;
+            background: linear-gradient(145deg, #1b3a2a, #102a1e);
+            box-shadow: 0 0 30px #2e9f4f;
+            pointer-events: none;
+            opacity: 0.55;
+            transform: scale(0.96);
+        }
+        .skill-card.selected::after {
+            content: '✓ 已选';
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            font-size: 11px;
+            color: #4cd964;
+            font-weight: 700;
+        }
+        .skill-icon {
+            font-size: 40px;
+            filter: drop-shadow(0 4px 8px black);
+        }
+        .skill-name {
+            color: #fff;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .skill-desc {
+            color: #b8ccff;
+            font-size: 11px;
+            line-height: 1.25;
+        }
+        .over-screen {
+            position: absolute;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(10, 5, 10, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 40;
+            gap: 30px;
+            color: white;
+        }
+        .over-screen.active {
+            display: flex;
+        }
+        .over-screen h1 {
+            font-size: 44px;
+            color: #ff5e6b;
+            text-shadow: 0 0 30px #ff2a3a;
+        }
+        .over-screen p {
+            font-size: 20px;
+            background: #1e2b4a;
+            padding: 12px 30px;
+            border-radius: 60px;
+            border: 1px solid #4a6fae;
+        }
+        .restart-btn {
+            background: #3f6ef0;
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 22px;
+            padding: 16px 50px;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px #10204a;
+            transition: 0.15s;
+            margin-top: 20px;
+        }
+        .restart-btn:active {
+            transform: scale(0.96);
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <canvas id="gameCanvas"></canvas>
+    <div class="hud">
+        <span>❤️ <span id="hpDisplay">100</span></span>
+        <span>⚡ Lv.<span id="levelDisplay">1</span></span>
+        <span>💀 <span id="killDisplay">0</span>/<span id="nextKillDisplay">3</span></span>
+    </div>
+    <div id="skillPanel" class="skill-panel">
+        <div class="skill-title">✨ 选择技能 ✨</div>
+        <div class="skill-subtitle" id="skillSubtitle">从5个技能中选择2个（剩余选择: 2）</div>
+        <div id="skillCards" class="skill-cards"></div>
+    </div>
+    <div id="overScreen" class="over-screen">
+        <h1>💀 游戏结束</h1>
+        <p>击杀数: <span id="finalKills">0</span></p>
+        <button id="restartBtn" class="restart-btn">重新开始</button>
+    </div>
+</div>
+<script>
+(function() {
+    // ---------- 配置 ----------
+    const CONFIG = {
+        playerRadius: 20,
+        playerSpeed: 5.2,
+        baseBulletDamage: 10,
+        baseFireInterval: 1.2,
+        baseBulletSpeed: 420,
+        enemyBaseSpeed: 42,
+        enemyRadius: 16,
+        enemyBaseHP: 12,
+        spawnIntervalBase: 2.2,
+        spawnIntervalMin: 0.55,
+        spawnIntervalFactor: 0.94,
+        maxEnemiesOnScreen: 25,
+        upgradeKillBase: 3,
+        upgradeKillStep: 2,
+        laserDamage: 20,
+        missileDamage: 30,
+        missileInterval: 2.5,
+        laserInterval: 2.0,
+        bladeDamage: 12,
+        bladeRotateSpeed: 2.6,
+        enemyContactDamage: 4,
+        contactCooldown: 1.0,
+        invincibleDuration: 0.9,
+        // ★ Boss 配置
+        bossSpawnLevel: 15,           // 首次出现等级
+        bossSpawnInterval: 5,         // 之后每5级出现一次
+        bossRadiusMultiplier: 2,
+        bossHPMultiplier: 500,        // ★ 血量改为小怪的500倍
+        bossContactDamage: 10,
+        bossSpeedMultiplier: 0.7,
+        bossKillExpMultiplier: 10,    // ★ 击杀Boss获得10倍经验（击杀数）
+    };
+
+    // ---------- 游戏状态 ----------
+    let canvas, ctx, width, height;
+    let player = { x: 0, y: 0, hp: 100, maxHp: 100 };
+    let enemies = [];
+    let boss = null;
+    let bullets = [];
+    let blades = [];
+    let missiles = [];
+    let lasers = [];
+    let particles = [];
+
+    let lastTime = 0;
+    let deltaTime = 0;
+    let gameTime = 0;
+
+    let fireTimer = 0;
+    let spawnTimer = 0;
+    let missileTimer = 0;
+    let laserTimer = 0;
+
+    let playerInvincibleTimer = 0;
+    let hitFlashTimer = 0;
+
+    let playerStats = {
+        fireInterval: CONFIG.baseFireInterval,
+        bulletDamage: CONFIG.baseBulletDamage,
+        bulletCount: 1,
+        bladeCount: 0,
+        bladeDamage: CONFIG.bladeDamage,
+        missileCount: 0,
+        missileDamage: CONFIG.missileDamage,
+        laserCount: 0,
+        laserDamage: CONFIG.laserDamage,
+        speedBonus: 1.0,
+    };
+
+    let level = 1;
+    let kills = 0;
+    let totalKills = 0;
+    let nextUpgradeKills = CONFIG.upgradeKillBase;
+    let isChoosingSkill = false;
+    let gameOver = false;
+    let gameActive = false;
+
+    // ★ Boss生成追踪：下次生成Boss的等级
+    let nextBossLevel = CONFIG.bossSpawnLevel + 1;  // 16级后首次出现（等级>15）
+
+    let skillChoicesRemaining = 0;
+    let currentSkillCards = [];
+
+    let playerTargetX = 0, playerTargetY = 0;
+    let usingTouch = false;
+    let mouseDown = false;
+    let lastMouseX = 0, lastMouseY = 0;
+
+    const hpDisplay = document.getElementById('hpDisplay');
+    const levelDisplay = document.getElementById('levelDisplay');
+    const killDisplay = document.getElementById('killDisplay');
+    const nextKillDisplay = document.getElementById('nextKillDisplay');
+    const skillPanel = document.getElementById('skillPanel');
+    const skillSubtitle = document.getElementById('skillSubtitle');
+    const skillCards = document.getElementById('skillCards');
+    const overScreen = document.getElementById('overScreen');
+    const finalKills = document.getElementById('finalKills');
+    const restartBtn = document.getElementById('restartBtn');
+
+    // ---------- 初始化 ----------
+    function initGame() {
+        canvas = document.getElementById('gameCanvas');
+        ctx = canvas.getContext('2d');
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        resetGame();
+        setupInput();
+        lastTime = performance.now();
+        requestAnimationFrame(gameLoop);
+    }
+
+    function resizeCanvas() {
+        const container = canvas.parentElement;
+        const rect = container.getBoundingClientRect();
+        width = rect.width;
+        height = rect.height;
+        canvas.width = width;
+        canvas.height = height;
+        if (!gameActive || gameOver) {
+            player.x = width / 2;
+            player.y = height / 2;
+            playerTargetX = width / 2;
+            playerTargetY = height / 2;
+        }
+    }
+
+    function resetGame() {
+        player = { x: width / 2, y: height / 2, hp: 100, maxHp: 100 };
+        playerTargetX = player.x;
+        playerTargetY = player.y;
+
+        enemies = [];
+        boss = null;
+        bullets = [];
+        blades = [];
+        missiles = [];
+        lasers = [];
+        particles = [];
+
+        playerStats = {
+            fireInterval: CONFIG.baseFireInterval,
+            bulletDamage: CONFIG.baseBulletDamage,
+            bulletCount: 1,
+            bladeCount: 0,
+            bladeDamage: CONFIG.bladeDamage,
+            missileCount: 0,
+            missileDamage: CONFIG.missileDamage,
+            laserCount: 0,
+            laserDamage: CONFIG.laserDamage,
+            speedBonus: 1.0,
+        };
+
+        level = 1;
+        kills = 0;
+        totalKills = 0;
+        nextUpgradeKills = CONFIG.upgradeKillBase;
+        isChoosingSkill = false;
+        gameOver = false;
+        gameActive = true;
+        skillChoicesRemaining = 0;
+        currentSkillCards = [];
+        nextBossLevel = CONFIG.bossSpawnLevel + 1;  // 16
+
+        fireTimer = 0;
+        spawnTimer = 0;
+        missileTimer = 0;
+        laserTimer = 0;
+        gameTime = 0;
+
+        playerInvincibleTimer = 0;
+        hitFlashTimer = 0;
+
+        for (let i = 0; i < 2; i++) {
+            spawnEnemy();
+        }
+
+        updateHUD();
+        skillPanel.classList.remove('active');
+        overScreen.classList.remove('active');
+        lastTime = performance.now();
+    }
+
+    // ---------- 输入处理 ----------
+    function setupInput() {
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (!gameActive || gameOver || isChoosingSkill) return;
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            lastMouseX = touch.clientX - rect.left;
+            lastMouseY = touch.clientY - rect.top;
+            usingTouch = true;
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (!gameActive || gameOver || isChoosingSkill || !usingTouch) return;
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            const touchX = touch.clientX - rect.left;
+            const touchY = touch.clientY - rect.top;
+            const dx = touchX - lastMouseX;
+            const dy = touchY - lastMouseY;
+            const sensitivity = 1.8;
+            playerTargetX = Math.min(width - CONFIG.playerRadius, Math.max(CONFIG.playerRadius, playerTargetX + dx * sensitivity));
+            playerTargetY = Math.min(height - CONFIG.playerRadius, Math.max(CONFIG.playerRadius, playerTargetY + dy * sensitivity));
+            lastMouseX = touchX;
+            lastMouseY = touchY;
+        }, { passive: false });
+
+        canvas.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            usingTouch = false;
+        }, { passive: false });
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (!gameActive || gameOver || isChoosingSkill) return;
+            mouseDown = true;
+            const rect = canvas.getBoundingClientRect();
+            lastMouseX = e.clientX - rect.left;
+            lastMouseY = e.clientY - rect.top;
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!mouseDown || !gameActive || gameOver || isChoosingSkill) return;
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+            const dx = mouseX - lastMouseX;
+            const dy = mouseY - lastMouseY;
+            const sensitivity = 1.2;
+            playerTargetX = Math.min(width - CONFIG.playerRadius, Math.max(CONFIG.playerRadius, playerTargetX + dx * sensitivity));
+            playerTargetY = Math.min(height - CONFIG.playerRadius, Math.max(CONFIG.playerRadius, playerTargetY + dy * sensitivity));
+            lastMouseX = mouseX;
+            lastMouseY = mouseY;
+        });
+
+        window.addEventListener('mouseup', () => {
+            mouseDown = false;
+        });
+
+        canvas.addEventListener('touchcancel', (e) => e.preventDefault());
+    }
+
+    // ---------- 游戏循环 ----------
+    function gameLoop(now) {
+        if (!gameActive && !gameOver) {
+            requestAnimationFrame(gameLoop);
+            return;
+        }
+
+        deltaTime = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        if (!gameOver && !isChoosingSkill) {
+            update(deltaTime);
+        }
+
+        render();
+        requestAnimationFrame(gameLoop);
+    }
+
+    // ---------- 更新逻辑 ----------
+    function update(dt) {
+        gameTime += dt;
+
+        if (playerInvincibleTimer > 0) {
+            playerInvincibleTimer = Math.max(0, playerInvincibleTimer - dt);
+        }
+        if (hitFlashTimer > 0) {
+            hitFlashTimer = Math.max(0, hitFlashTimer - dt);
+        }
+
+        const lerpFactor = 1 - Math.pow(0.001, dt);
+        player.x += (playerTargetX - player.x) * lerpFactor;
+        player.y += (playerTargetY - player.y) * lerpFactor;
+
+        player.x = Math.min(width - CONFIG.playerRadius, Math.max(CONFIG.playerRadius, player.x));
+        player.y = Math.min(height - CONFIG.playerRadius, Math.max(CONFIG.playerRadius, player.y));
+        playerTargetX = Math.min(width - CONFIG.playerRadius, Math.max(CONFIG.playerRadius, playerTargetX));
+        playerTargetY = Math.min(height - CONFIG.playerRadius, Math.max(CONFIG.playerRadius, playerTargetY));
+
+        // 射击
+        fireTimer += dt;
+        if (fireTimer >= playerStats.fireInterval) {
+            fireTimer = 0;
+            shootBullets();
+        }
+
+        // ★★★ Boss生成：等级 >= nextBossLevel 时生成，之后 nextBossLevel += 5 ★★★
+        if (level >= nextBossLevel && !boss) {
+            spawnBoss();
+            nextBossLevel += CONFIG.bossSpawnInterval;
+        }
+
+        // 敌人生成
+        spawnTimer += dt;
+        const currentSpawnInterval = Math.max(
+            CONFIG.spawnIntervalMin,
+            CONFIG.spawnIntervalBase * Math.pow(CONFIG.spawnIntervalFactor, level - 1)
+        );
+        if (spawnTimer >= currentSpawnInterval && enemies.length < CONFIG.maxEnemiesOnScreen) {
+            spawnTimer = 0;
+            let spawnCount = 1;
+            if (level >= 6 && Math.random() < 0.3) spawnCount = 2;
+            for (let i = 0; i < spawnCount; i++) {
+                if (enemies.length < CONFIG.maxEnemiesOnScreen) {
+                    spawnEnemy();
+                }
+            }
+        }
+
+        // 导弹发射
+        if (playerStats.missileCount > 0) {
+            missileTimer += dt;
+            if (missileTimer >= CONFIG.missileInterval) {
+                missileTimer = 0;
+                fireMissiles();
+            }
+        } else {
+            missileTimer = 0;
+        }
+
+        // 激光发射
+        if (playerStats.laserCount > 0) {
+            laserTimer += dt;
+            if (laserTimer >= CONFIG.laserInterval) {
+                laserTimer = 0;
+                fireLasers();
+            }
+        } else {
+            laserTimer = 0;
+        }
+
+        // 更新子弹
+        for (let i = bullets.length - 1; i >= 0; i--) {
+            const b = bullets[i];
+            b.x += b.vx * dt;
+            b.y += b.vy * dt;
+            if (b.x < -50 || b.x > width + 50 || b.y < -50 || b.y > height + 50) {
+                bullets.splice(i, 1);
+                continue;
+            }
+            let bulletUsed = false;
+            for (let j = enemies.length - 1; j >= 0; j--) {
+                const e = enemies[j];
+                const dist = Math.hypot(b.x - e.x, b.y - e.y);
+                if (dist < CONFIG.enemyRadius + 4) {
+                    e.hp -= b.damage;
+                    createHitParticles(e.x, e.y, '#ffcc66', 4);
+                    bulletUsed = true;
+                    if (e.hp <= 0) killEnemy(j);
+                    break;
+                }
+            }
+            if (!bulletUsed && boss) {
+                const dist = Math.hypot(b.x - boss.x, b.y - boss.y);
+                const bossRadius = CONFIG.enemyRadius * CONFIG.bossRadiusMultiplier;
+                if (dist < bossRadius + 4) {
+                    boss.hp -= b.damage;
+                    createHitParticles(boss.x, boss.y, '#ffcc66', 4);
+                    bulletUsed = true;
+                    if (boss.hp <= 0) killBoss();
+                }
+            }
+            if (bulletUsed) bullets.splice(i, 1);
+        }
+
+        // 更新普通敌人
+        for (let i = enemies.length - 1; i >= 0; i--) {
+            const e = enemies[i];
+            const dx = player.x - e.x;
+            const dy = player.y - e.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 1) {
+                const moveSpeed = CONFIG.enemyBaseSpeed * (1 + 0.08 * (level - 1));
+                e.x += (dx / dist) * moveSpeed * dt;
+                e.y += (dy / dist) * moveSpeed * dt;
+            }
+            e.x = Math.min(width + 50, Math.max(-50, e.x));
+            e.y = Math.min(height + 50, Math.max(-50, e.y));
+
+            if (playerInvincibleTimer <= 0) {
+                const distPlayer = Math.hypot(player.x - e.x, player.y - e.y);
+                if (distPlayer < CONFIG.playerRadius + CONFIG.enemyRadius) {
+                    if (!e.contactCooldown || e.contactCooldown <= 0) {
+                        player.hp -= CONFIG.enemyContactDamage;
+                        e.contactCooldown = CONFIG.contactCooldown;
+                        playerInvincibleTimer = CONFIG.invincibleDuration;
+                        hitFlashTimer = 0.25;
+                        createHitParticles(player.x, player.y, '#ff4444', 8);
+
+                        if (player.hp <= 0 && !gameOver) {
+                            player.hp = 0;
+                            gameOver = true;
+                            gameActive = false;
+                            finalKills.innerText = totalKills;
+                            overScreen.classList.add('active');
+                        }
+                    }
+                }
+            }
+
+            if (e.contactCooldown && e.contactCooldown > 0) {
+                e.contactCooldown = Math.max(0, e.contactCooldown - dt);
+            }
+        }
+
+        // 更新Boss
+        if (boss) {
+            const dx = player.x - boss.x;
+            const dy = player.y - boss.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 1) {
+                const moveSpeed = CONFIG.enemyBaseSpeed * CONFIG.bossSpeedMultiplier;
+                boss.x += (dx / dist) * moveSpeed * dt;
+                boss.y += (dy / dist) * moveSpeed * dt;
+            }
+            boss.x = Math.min(width + 80, Math.max(-80, boss.x));
+            boss.y = Math.min(height + 80, Math.max(-80, boss.y));
+
+            if (playerInvincibleTimer <= 0) {
+                const bossRadius = CONFIG.enemyRadius * CONFIG.bossRadiusMultiplier;
+                const distPlayer = Math.hypot(player.x - boss.x, player.y - boss.y);
+                if (distPlayer < CONFIG.playerRadius + bossRadius) {
+                    if (!boss.contactCooldown || boss.contactCooldown <= 0) {
+                        player.hp -= CONFIG.bossContactDamage;
+                        boss.contactCooldown = CONFIG.contactCooldown;
+                        playerInvincibleTimer = CONFIG.invincibleDuration;
+                        hitFlashTimer = 0.25;
+                        createHitParticles(player.x, player.y, '#ff4444', 10);
+
+                        if (player.hp <= 0 && !gameOver) {
+                            player.hp = 0;
+                            gameOver = true;
+                            gameActive = false;
+                            finalKills.innerText = totalKills;
+                            overScreen.classList.add('active');
+                        }
+                    }
+                }
+            }
+
+            if (boss.contactCooldown && boss.contactCooldown > 0) {
+                boss.contactCooldown = Math.max(0, boss.contactCooldown - dt);
+            }
+        }
+
+        // 环绕飞刃
+        if (playerStats.bladeCount > 0) {
+            for (let i = 0; i < playerStats.bladeCount; i++) {
+                const bladeAngle = (gameTime * CONFIG.bladeRotateSpeed) + (i * (Math.PI * 2 / playerStats.bladeCount));
+                const distance = 85;
+                const bx = player.x + Math.cos(bladeAngle) * distance;
+                const by = player.y + Math.sin(bladeAngle) * distance;
+                for (let j = enemies.length - 1; j >= 0; j--) {
+                    const e = enemies[j];
+                    const dist = Math.hypot(bx - e.x, by - e.y);
+                    if (dist < CONFIG.enemyRadius + 12) {
+                        e.hp -= playerStats.bladeDamage * dt * 2.5;
+                        if (e.hp <= 0) killEnemy(j);
+                        else if (Math.random() < 0.3) createHitParticles(e.x, e.y, '#7df', 2);
+                    }
+                }
+                if (boss) {
+                    const bossRadius = CONFIG.enemyRadius * CONFIG.bossRadiusMultiplier;
+                    const dist = Math.hypot(bx - boss.x, by - boss.y);
+                    if (dist < bossRadius + 12) {
+                        boss.hp -= playerStats.bladeDamage * dt * 2.5;
+                        if (boss.hp <= 0) killBoss();
+                        else if (Math.random() < 0.3) createHitParticles(boss.x, boss.y, '#7df', 2);
+                    }
+                }
+            }
+        }
+
+        // 导弹更新
+        for (let i = missiles.length - 1; i >= 0; i--) {
+            const m = missiles[i];
+            let closestEnemy = null;
+            let minDist = Infinity;
+            for (const e of enemies) {
+                const dist = Math.hypot(e.x - m.x, e.y - m.y);
+                if (dist < minDist) {
+                    minDist = dist;
+                    closestEnemy = e;
+                }
+            }
+            if (boss) {
+                const dist = Math.hypot(boss.x - m.x, boss.y - m.y);
+                if (dist < minDist) {
+                    minDist = dist;
+                    closestEnemy = boss;
+                }
+            }
+            if (closestEnemy) {
+                const dx = closestEnemy.x - m.x;
+                const dy = closestEnemy.y - m.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist > 5) {
+                    const speed = 280;
+                    m.vx = (dx / dist) * speed;
+                    m.vy = (dy / dist) * speed;
+                }
+            }
+            m.x += m.vx * dt;
+            m.y += m.vy * dt;
+            if (m.x < -100 || m.x > width + 100 || m.y < -100 || m.y > height + 100) {
+                missiles.splice(i, 1);
+                continue;
+            }
+            let missileUsed = false;
+            for (let j = enemies.length - 1; j >= 0; j--) {
+                const e = enemies[j];
+                const dist = Math.hypot(m.x - e.x, m.y - e.y);
+                if (dist < CONFIG.enemyRadius + 10) {
+                    e.hp -= playerStats.missileDamage;
+                    createExplosion(m.x, m.y, '#ffaa33');
+                    if (e.hp <= 0) killEnemy(j);
+                    missileUsed = true;
+                    break;
+                }
+            }
+            if (!missileUsed && boss) {
+                const bossRadius = CONFIG.enemyRadius * CONFIG.bossRadiusMultiplier;
+                const dist = Math.hypot(m.x - boss.x, m.y - boss.y);
+                if (dist < bossRadius + 10) {
+                    boss.hp -= playerStats.missileDamage;
+                    createExplosion(m.x, m.y, '#ffaa33');
+                    if (boss.hp <= 0) killBoss();
+                    missileUsed = true;
+                }
+            }
+            if (missileUsed) missiles.splice(i, 1);
+        }
+
+        // 激光更新
+        for (let i = lasers.length - 1; i >= 0; i--) {
+            const l = lasers[i];
+            l.life -= dt;
+            if (l.life <= 0) {
+                lasers.splice(i, 1);
+                continue;
+            }
+            for (let j = enemies.length - 1; j >= 0; j--) {
+                const e = enemies[j];
+                const dist = pointToSegmentDistance(e.x, e.y, l.x1, l.y1, l.x2, l.y2);
+                if (dist < CONFIG.enemyRadius + 8) {
+                    e.hp -= playerStats.laserDamage * dt * 3;
+                    if (e.hp <= 0) killEnemy(j);
+                }
+            }
+            if (boss) {
+                const bossRadius = CONFIG.enemyRadius * CONFIG.bossRadiusMultiplier;
+                const dist = pointToSegmentDistance(boss.x, boss.y, l.x1, l.y1, l.x2, l.y2);
+                if (dist < bossRadius + 8) {
+                    boss.hp -= playerStats.laserDamage * dt * 3;
+                    if (boss.hp <= 0) killBoss();
+                }
+            }
+        }
+
+        // 粒子
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.life -= dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        // 升级检测
+        if (kills >= nextUpgradeKills && !isChoosingSkill && !gameOver) {
+            triggerUpgrade();
+        }
+
+        updateHUD();
+    }
+
+    function pointToSegmentDistance(px, py, x1, y1, x2, y2) {
+        const A = px - x1, B = py - y1;
+        const C = x2 - x1, D = y2 - y1;
+        const dot = A * C + B * D;
+        const len_sq = C * C + D * D;
+        let param = -1;
+        if (len_sq !== 0) param = dot / len_sq;
+        let xx, yy;
+        if (param < 0) { xx = x1; yy = y1; }
+        else if (param > 1) { xx = x2; yy = y2; }
+        else { xx = x1 + param * C; yy = y1 + param * D; }
+        return Math.hypot(px - xx, py - yy);
+    }
+
+    function shootBullets() {
+        let closestEnemy = null;
+        let minDist = Infinity;
+        for (const e of enemies) {
+            const dist = Math.hypot(e.x - player.x, e.y - player.y);
+            if (dist < minDist) {
+                minDist = dist;
+                closestEnemy = e;
+            }
+        }
+        if (boss) {
+            const dist = Math.hypot(boss.x - player.x, boss.y - player.y);
+            if (dist < minDist) {
+                minDist = dist;
+                closestEnemy = boss;
+            }
+        }
+        let baseAngle = closestEnemy
+            ? Math.atan2(closestEnemy.y - player.y, closestEnemy.x - player.x)
+            : Math.random() * Math.PI * 2;
+
+        const count = playerStats.bulletCount;
+        for (let i = 0; i < count; i++) {
+            const spread = count > 1 ? (i - (count - 1) / 2) * 0.18 : 0;
+            const angle = baseAngle + spread + (Math.random() - 0.5) * 0.1;
+            const speed = CONFIG.baseBulletSpeed;
+            bullets.push({
+                x: player.x,
+                y: player.y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                damage: playerStats.bulletDamage,
+            });
+        }
+    }
+
+    function fireMissiles() {
+        if (enemies.length === 0 && !boss) return;
+        const count = playerStats.missileCount;
+        for (let i = 0; i < count; i++) {
+            let closestEnemy = null;
+            let minDist = Infinity;
+            for (const e of enemies) {
+                const dist = Math.hypot(e.x - player.x, e.y - player.y);
+                if (dist < minDist) {
+                    minDist = dist;
+                    closestEnemy = e;
+                }
+            }
+            if (boss) {
+                const dist = Math.hypot(boss.x - player.x, boss.y - player.y);
+                if (dist < minDist) {
+                    minDist = dist;
+                    closestEnemy = boss;
+                }
+            }
+            if (!closestEnemy) break;
+            const angle = Math.atan2(closestEnemy.y - player.y, closestEnemy.x - player.x)
+                + (Math.random() - 0.5) * 0.4;
+            const speed = 220;
+            missiles.push({
+                x: player.x,
+                y: player.y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                damage: playerStats.missileDamage,
+            });
+        }
+    }
+
+    function fireLasers() {
+        const count = playerStats.laserCount;
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const length = 500;
+            lasers.push({
+                x1: player.x,
+                y1: player.y,
+                x2: player.x + Math.cos(angle) * length,
+                y2: player.y + Math.sin(angle) * length,
+                life: 0.25,
+                damage: playerStats.laserDamage,
+            });
+        }
+    }
+
+    function spawnEnemy() {
+        if (enemies.length >= CONFIG.maxEnemiesOnScreen) return;
+        let x, y;
+        const side = Math.floor(Math.random() * 4);
+        const margin = 40;
+        if (side === 0) { x = Math.random() * width; y = -margin; }
+        else if (side === 1) { x = Math.random() * width; y = height + margin; }
+        else if (side === 2) { x = -margin; y = Math.random() * height; }
+        else { x = width + margin; y = Math.random() * height; }
+        const hp = CONFIG.enemyBaseHP + Math.floor(level * 1.5);
+        enemies.push({
+            x, y,
+            hp, maxHp: hp,
+            contactCooldown: 0,
+        });
+    }
+
+    // ★★★ 生成Boss：血量 = 小怪血量 × 500 ★★★
+    function spawnBoss() {
+        let x, y;
+        const side = Math.floor(Math.random() * 4);
+        const margin = 80;
+        if (side === 0) { x = Math.random() * width; y = -margin; }
+        else if (side === 1) { x = Math.random() * width; y = height + margin; }
+        else if (side === 2) { x = -margin; y = Math.random() * height; }
+        else { x = width + margin; y = Math.random() * height; }
+
+        const normalHP = CONFIG.enemyBaseHP + Math.floor(level * 1.5);
+        const bossHP = normalHP * CONFIG.bossHPMultiplier;  // 500倍
+
+        boss = {
+            x, y,
+            hp: bossHP,
+            maxHp: bossHP,
+            contactCooldown: 0,
+            isBoss: true,
+        };
+        createExplosion(x, y, '#ff00ff');
+    }
+
+    function killEnemy(index) {
+        const e = enemies[index];
+        if (!e) return;
+        createExplosion(e.x, e.y, '#ffaa33');
+        enemies.splice(index, 1);
+        kills++;
+        totalKills++;
+    }
+
+    // ★★★ 击杀Boss：获得10倍经验（击杀数+10）★★★
+    function killBoss() {
+        if (!boss) return;
+        createExplosion(boss.x, boss.y, '#ff00ff');
+        for (let i = 0; i < 30; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 100 + Math.random() * 300;
+            particles.push({
+                x: boss.x,
+                y: boss.y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                life: 0.6 + Math.random() * 0.5,
+                color: '#ffaa00',
+                size: 4 + Math.random() * 6,
+            });
+        }
+        boss = null;
+        // 10倍经验
+        const exp = CONFIG.bossKillExpMultiplier;
+        kills += exp;
+        totalKills += exp;
+    }
+
+    function triggerUpgrade() {
+        if (isChoosingSkill) return;
+        isChoosingSkill = true;
+        level++;
+        kills = 0;
+        nextUpgradeKills = CONFIG.upgradeKillBase + (level - 1) * CONFIG.upgradeKillStep;
+        skillChoicesRemaining = 2;
+        showSkillSelection();
+    }
+
+    function showSkillSelection() {
+        const skillPool = [
+            {
+                id: 'bulletCount', icon: '🔫', name: '多重射击', desc: '每次射击子弹数量 +1',
+                apply: () => { playerStats.bulletCount++; }
+            },
+            {
+                id: 'blade', icon: '🌀', name: '环绕飞刃', desc: '获得一枚环绕飞刃（无限叠加）',
+                apply: () => { playerStats.bladeCount++; }
+            },
+            {
+                id: 'missile', icon: '🚀', name: '追踪导弹', desc: '导弹数量 +1（每次发射多一枚）',
+                apply: () => { playerStats.missileCount++; }
+            },
+            {
+                id: 'laser', icon: '⚡', name: '随机激光', desc: '激光数量 +1（每次发射多一道）',
+                apply: () => { playerStats.laserCount++; }
+            },
+            {
+                id: 'damage', icon: '💥', name: '伤害提升', desc: '所有伤害 +20%',
+                apply: () => {
+                    playerStats.bulletDamage *= 1.2;
+                    playerStats.bladeDamage *= 1.2;
+                    playerStats.missileDamage *= 1.2;
+                    playerStats.laserDamage *= 1.2;
+                }
+            },
+            {
+                id: 'fireRate', icon: '⏩', name: '射击加速', desc: '射击间隔减少 15%',
+                apply: () => {
+                    playerStats.fireInterval = Math.max(0.35, playerStats.fireInterval * 0.85);
+                }
+            },
+            {
+                id: 'speed', icon: '🏃', name: '移动加速', desc: '移动速度 +15%',
+                apply: () => { playerStats.speedBonus *= 1.15; }
+            }
+        ];
+
+        const shuffled = [...skillPool].sort(() => Math.random() - 0.5);
+        currentSkillCards = shuffled.slice(0, 5);
+
+        renderSkillCards();
+        skillPanel.classList.add('active');
+    }
+
+    function renderSkillCards() {
+        skillSubtitle.innerText = `从5个技能中选择2个（剩余选择: ${skillChoicesRemaining}）`;
+        skillCards.innerHTML = '';
+        currentSkillCards.forEach((skill, idx) => {
+            const card = document.createElement('div');
+            card.className = 'skill-card';
+            if (skill._picked) card.classList.add('selected');
+            card.innerHTML = `
+                <div class="skill-icon">${skill.icon}</div>
+                <div class="skill-name">${skill.name}</div>
+                <div class="skill-desc">${skill.desc}</div>
+            `;
+            card.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (skill._picked) return;
+                if (skillChoicesRemaining <= 0) return;
+                skill.apply();
+                skill._picked = true;
+                skillChoicesRemaining--;
+                if (skillChoicesRemaining <= 0) {
+                    isChoosingSkill = false;
+                    skillPanel.classList.remove('active');
+                    updateHUD();
+                } else {
+                    renderSkillCards();
+                }
+            });
+            skillCards.appendChild(card);
+        });
+    }
+
+    function updateHUD() {
+        hpDisplay.innerText = Math.max(0, Math.floor(player.hp));
+        levelDisplay.innerText = level;
+        killDisplay.innerText = kills;
+        nextKillDisplay.innerText = nextUpgradeKills;
+    }
+
+    function createHitParticles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 50 + Math.random() * 100;
+            particles.push({
+                x, y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                life: 0.3 + Math.random() * 0.2,
+                color,
+                size: 2 + Math.random() * 3,
+            });
+        }
+    }
+
+    function createExplosion(x, y, color) {
+        for (let i = 0; i < 12; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 80 + Math.random() * 180;
+            particles.push({
+                x, y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                life: 0.4 + Math.random() * 0.3,
+                color,
+                size: 3 + Math.random() * 5,
+            });
+        }
+    }
+
+    // ---------- 渲染 ----------
+    function render() {
+        ctx.clearRect(0, 0, width, height);
+
+        // 背景网格
+        ctx.strokeStyle = '#1e2d4a';
+        ctx.lineWidth = 1;
+        const gridSize = 40;
+        for (let i = 0; i < width; i += gridSize) {
+            ctx.beginPath();
+            ctx.moveTo(i, 0);
+            ctx.lineTo(i, height);
+            ctx.stroke();
+        }
+        for (let i = 0; i < height; i += gridSize) {
+            ctx.beginPath();
+            ctx.moveTo(0, i);
+            ctx.lineTo(width, i);
+            ctx.stroke();
+        }
+
+        // 激光
+        for (const l of lasers) {
+            ctx.beginPath();
+            ctx.moveTo(l.x1, l.y1);
+            ctx.lineTo(l.x2, l.y2);
+            ctx.strokeStyle = '#ffdd44';
+            ctx.lineWidth = 6;
+            ctx.shadowColor = '#ffff88';
+            ctx.shadowBlur = 20;
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+        }
+
+        // 导弹
+        for (const m of missiles) {
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, 6, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffaa33';
+            ctx.shadowColor = '#ff6600';
+            ctx.shadowBlur = 18;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        // 子弹
+        for (const b of bullets) {
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#aaccff';
+            ctx.shadowColor = '#4488ff';
+            ctx.shadowBlur = 14;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        // 普通敌人
+        for (const e of enemies) {
+            ctx.beginPath();
+            ctx.arc(e.x, e.y, CONFIG.enemyRadius, 0, Math.PI * 2);
+            ctx.fillStyle = '#d64545';
+            ctx.shadowColor = '#ff2222';
+            ctx.shadowBlur = 18;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            const hpPercent = e.hp / e.maxHp;
+            if (hpPercent < 1) {
+                ctx.fillStyle = '#222';
+                ctx.fillRect(e.x - 18, e.y - 26, 36, 6);
+                ctx.fillStyle = hpPercent > 0.5 ? '#4cd964' : '#ffaa33';
+                ctx.fillRect(e.x - 18, e.y - 26, 36 * hpPercent, 6);
+            }
+        }
+
+        // ★ 绘制Boss
+        if (boss) {
+            const bossRadius = CONFIG.enemyRadius * CONFIG.bossRadiusMultiplier;
+            ctx.beginPath();
+            ctx.arc(boss.x, boss.y, bossRadius + 10, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 0, 255, 0.15)';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(boss.x, boss.y, bossRadius, 0, Math.PI * 2);
+            ctx.fillStyle = '#8b2fc9';
+            ctx.shadowColor = '#ff00ff';
+            ctx.shadowBlur = 30;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            ctx.beginPath();
+            ctx.arc(boss.x - bossRadius*0.4, boss.y - bossRadius*0.2, bossRadius*0.25, 0, Math.PI * 2);
+            ctx.fillStyle = '#ff4444';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(boss.x + bossRadius*0.4, boss.y - bossRadius*0.2, bossRadius*0.25, 0, Math.PI * 2);
+            ctx.fillStyle = '#ff4444';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(boss.x - bossRadius*0.4, boss.y - bossRadius*0.2, bossRadius*0.1, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(boss.x + bossRadius*0.4, boss.y - bossRadius*0.2, bossRadius*0.1, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+
+            const bossHpPercent = boss.hp / boss.maxHp;
+            ctx.fillStyle = '#222';
+            ctx.fillRect(boss.x - 40, boss.y - bossRadius - 20, 80, 10);
+            ctx.fillStyle = bossHpPercent > 0.5 ? '#4cd964' : '#ffaa33';
+            ctx.fillRect(boss.x - 40, boss.y - bossRadius - 20, 80 * bossHpPercent, 10);
+        }
+
+        // 环绕飞刃
+        if (playerStats.bladeCount > 0) {
+            for (let i = 0; i < playerStats.bladeCount; i++) {
+                const bladeAngle = (gameTime * CONFIG.bladeRotateSpeed) + (i * (Math.PI * 2 / playerStats.bladeCount));
+                const distance = 85;
+                const bx = player.x + Math.cos(bladeAngle) * distance;
+                const by = player.y + Math.sin(bladeAngle) * distance;
+                ctx.beginPath();
+                ctx.arc(bx, by, 11, 0, Math.PI * 2);
+                ctx.fillStyle = '#5fcde4';
+                ctx.shadowColor = '#2aa9ff';
+                ctx.shadowBlur = 22;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.beginPath();
+                ctx.arc(bx, by, 6, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+            }
+        }
+
+        // 玩家
+        if (player.x > -50 && player.x < width + 50 && player.y > -50 && player.y < height + 50) {
+            ctx.save();
+
+            if (playerInvincibleTimer > 0) {
+                ctx.globalAlpha = 0.5 + 0.5 * Math.sin(gameTime * 30);
+            }
+
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, CONFIG.playerRadius + 6, 0, Math.PI * 2);
+            ctx.fillStyle = hitFlashTimer > 0 ? 'rgba(255, 80, 80, 0.3)' : 'rgba(63, 142, 240, 0.25)';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, CONFIG.playerRadius, 0, Math.PI * 2);
+            ctx.fillStyle = hitFlashTimer > 0 ? '#ff6b6b' : '#3f8ef0';
+            ctx.shadowColor = hitFlashTimer > 0 ? '#ff2222' : '#2a6eff';
+            ctx.shadowBlur = 25;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            ctx.beginPath();
+            ctx.arc(player.x - 6, player.y - 6, 6, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(player.x - 7, player.y - 5, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(player.x + 7, player.y - 5, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(player.x - 7, player.y - 5, 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#1a1a2e';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(player.x + 7, player.y - 5, 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#1a1a2e';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, CONFIG.playerRadius, 0, Math.PI * 2);
+            ctx.strokeStyle = '#aaccff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // 粒子
+        for (const p of particles) {
+            ctx.globalAlpha = Math.min(1, p.life * 2);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        }
+    }
+
+    restartBtn.addEventListener('click', () => {
+        resetGame();
+        overScreen.classList.remove('active');
+        skillPanel.classList.remove('active');
+        lastTime = performance.now();
+        gameActive = true;
+        gameOver = false;
+        isChoosingSkill = false;
+    });
+
+    window.onload = initGame;
+})();
+</script>
+</body>
+</html>
