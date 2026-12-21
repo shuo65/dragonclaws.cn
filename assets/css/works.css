@@ -108,3 +108,14 @@
   border-radius: 10px;
   border-left: 3px solid var(--accent-color);
 }
+
+/* 首页一行最新作品：桌面 3 列一行，平板 2 列，手机 1 列 */
+.works-grid.home-row {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 576px) {
+  .works-grid.home-row { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 992px) {
+  .works-grid.home-row { grid-template-columns: repeat(3, 1fr); }
+}
