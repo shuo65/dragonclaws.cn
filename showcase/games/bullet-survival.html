@@ -211,6 +211,21 @@
     <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 </head>
 <body>
+<button id="gameInstallBtn" style="position:fixed;top:12px;right:12px;z-index:60;background:rgba(18,20,30,.88);color:#fff;border:1px solid #6a6c88;border-radius:20px;padding:6px 12px;font-size:.78rem;cursor:pointer;display:none;">➕ 添加到桌面</button>
+<script>
+(function(){
+  var deferred=null;
+  var btn=document.getElementById('gameInstallBtn');
+  if(!btn) return;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;btn.style.display='';});
+  window.addEventListener('appinstalled',function(){btn.style.display='none';});
+  btn.addEventListener('click',function(){
+    if(deferred){deferred.prompt();deferred=null;}
+    else{alert('请用浏览器菜单选择「添加到主屏幕」即可一键运行。');}
+  });
+})();
+</script>
+
 <div class="game-container">
     <canvas id="gameCanvas"></canvas>
     <div class="hud">
