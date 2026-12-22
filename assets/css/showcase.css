@@ -166,20 +166,28 @@
 .sc-modal-mask.show { display: flex; }
 .sc-modal {
   background: var(--card-bg);
-  border-radius: 16px;
-  padding: 1.25rem;
+  border: 1px solid rgba(42, 92, 170, 0.12);
+  border-radius: 18px;
+  padding: 1.4rem 1.25rem;
   width: 100%;
   max-width: 320px;
   text-align: center;
+  box-shadow: 0 18px 48px rgba(15, 20, 27, 0.28);
 }
-.sc-modal h5 { margin-bottom: 0.75rem; font-size: 1rem; }
+.sc-modal h5 {
+  margin-bottom: 0.9rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
 .sc-qr-box {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #fff;
-  border-radius: 12px;
-  padding: 0.75rem;
+  background: #F7FAFE;
+  border: 1px solid #E2EBF5;
+  border-radius: 14px;
+  padding: 0.9rem;
   margin-bottom: 0.9rem;
   min-height: 180px;
 }

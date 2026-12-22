@@ -167,64 +167,109 @@
     return lines;
   }
 
+  function roundedRect(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
   function buildQrCard(w, url) {
     return new Promise(function (resolve, reject) {
       const holder = document.createElement('div');
       holder.style.display = 'none';
       document.body.appendChild(holder);
+      const frameBg = '#F7FAFE';
       new QRCode(holder, {
         text: url,
         width: 320,
         height: 320,
-        colorDark: '#1f202a',
-        colorLight: '#ffffff',
+        colorDark: '#1B2430',
+        colorLight: frameBg,
         correctLevel: QRCode.CorrectLevel.M
       });
       setTimeout(function () {
         try {
           const qr = holder.querySelector('canvas');
           if (!qr) throw new Error('no qr canvas');
-          const W = 640, pad = 36;
+          const W = 640, pad = 40;
           const probe = document.createElement('canvas').getContext('2d');
-          const titleLines = wrapLines(probe, w.title, W - pad * 2, 30, 'bold');
+          const emoji = w.emoji || '🎮';
+          const titleText = emoji + ' ' + w.title;
+          const titleLines = wrapLines(probe, titleText, W - pad * 2, 30, 'bold');
           const author = w.author ? (w.author.nickname || '匿名') : '匿名';
-          const sub = '作者：' + author + '　·　' + (w.version || '');
+          const sub = '作者：' + author + '　·　' + (w.version || 'v1.0');
           const host = location.hostname;
-          const hostLines = wrapLines(probe, host, W - pad * 2, 16, 'normal');
-          const titleH = titleLines.length * 38;
-          const subH = 26, qrSize = 340, siteH = 30;
-          const hostH = hostLines.length * 22;
-          const H = pad + titleH + subH + 24 + qrSize + 20 + siteH + 12 + hostH + pad;
+          const hostLines = wrapLines(probe, host, W - pad * 2, 15, 'normal');
+
+          const primary = '#2A5CAA', primarySoft = '#E8EFF9';
+          const text1 = '#1B2430', text2 = '#5F6B7A';
+          const frameBorder = '#E2EBF5';
+
+          const kickerH = 26, titleLH = 40, pillH = 36;
+          const qrSize = 320, framePad = 26;
+          const footerBrandH = 28, footerHostH = 22;
+          const gap1 = 16, gap2 = 18, gap3 = 22, gap4 = 18, gap5 = 14;
+
+          const titleH = titleLines.length * titleLH;
+          const pillW = Math.min(probe.measureText(sub).width + 36, W - pad * 2);
+          const frameH = framePad * 2 + qrSize;
+          const footerH = footerBrandH + 8 + hostLines.length * footerHostH;
+          const H = pad + kickerH + gap1 + titleH + gap2 + pillH + gap3 + frameH + gap4 + footerH + pad;
+
           const c = document.createElement('canvas');
           c.width = W; c.height = H;
           const ctx = c.getContext('2d');
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, W, H);
           ctx.textAlign = 'center';
-          // 标题（主蓝）
-          ctx.fillStyle = '#2A5CAA';
+
+          let y = pad;
+          // 顶部小标
+          ctx.font = 'bold 15px sans-serif';
+          ctx.fillStyle = primary;
+          ctx.fillText('小游戏作品 · 扫码体验', W / 2, y + 16);
+          y += kickerH + gap1;
+          // 标题
+          ctx.font = 'bold 30px sans-serif';
+          ctx.fillStyle = text1;
           titleLines.forEach(function (line, i) {
-            ctx.font = 'bold 30px sans-serif';
-            ctx.fillText(line, W / 2, pad + 30 + i * 38);
+            ctx.fillText(line, W / 2, y + 30 + i * titleLH);
           });
-          // 作者 / 版本
-          ctx.font = '18px sans-serif';
-          ctx.fillStyle = '#6b7280';
-          ctx.fillText(sub, W / 2, pad + titleH + 18);
-          // 二维码
-          const qy = pad + titleH + subH + 24;
-          ctx.drawImage(qr, (W - qrSize) / 2, qy, qrSize, qrSize);
-          // 站点名
-          ctx.font = 'bold 22px sans-serif';
-          ctx.fillStyle = '#2A5CAA';
-          const sy = qy + qrSize + 20;
-          ctx.fillText('龙爪中国网', W / 2, sy + 22);
-          // 域名
-          ctx.font = '16px sans-serif';
-          ctx.fillStyle = '#6b7280';
+          y += titleH + gap2;
+          // 作者 / 版本 胶囊
+          ctx.fillStyle = primarySoft;
+          roundedRect(ctx, (W - pillW) / 2, y, pillW, pillH, pillH / 2);
+          ctx.fill();
+          ctx.font = '17px sans-serif';
+          ctx.fillStyle = primary;
+          ctx.fillText(sub, W / 2, y + pillH / 2 + 6);
+          y += pillH + gap3;
+          // 二维码圆角框架
+          ctx.fillStyle = frameBg;
+          roundedRect(ctx, pad, y, W - pad * 2, frameH, 24);
+          ctx.fill();
+          ctx.strokeStyle = frameBorder;
+          ctx.lineWidth = 1.5;
+          roundedRect(ctx, pad, y, W - pad * 2, frameH, 24);
+          ctx.stroke();
+          ctx.drawImage(qr, pad + framePad, y + framePad, qrSize, qrSize);
+          y += frameH + gap4;
+          // 品牌落款
+          ctx.font = 'bold 21px sans-serif';
+          ctx.fillStyle = primary;
+          ctx.fillText('⚔ 龙爪中国网', W / 2, y + 21);
+          y += footerBrandH + 8;
+          ctx.font = '15px sans-serif';
+          ctx.fillStyle = text2;
           hostLines.forEach(function (line, i) {
-            ctx.fillText(line, W / 2, sy + siteH + 12 + i * 22);
+            ctx.fillText(line, W / 2, y + 15 + i * footerHostH);
           });
+
           holder.remove();
           resolve(c);
         } catch (e) {
