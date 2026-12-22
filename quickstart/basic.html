@@ -18,6 +18,11 @@
     <script>(function(){try{var t=localStorage.getItem('theme');var d;if(t==='dark'){d=true}else if(t==='light'){d=false}else{d=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches}document.documentElement.setAttribute('data-bs-theme',d?'dark':'light')}catch(e){}})();</script>
         <link href="../assets/css/bootstrap.min.css" rel="stylesheet">
     <link href="../assets/css/common.css" rel="stylesheet">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="龙爪中国网">
 </head>
 <body>
 
@@ -287,8 +292,9 @@
       </div>
       <hr class="my-3">
       <p class="text-center small mb-0 js-year">© 2026 龙爪中国网. All rights reserved.</p>
+        <div class="mt-2 text-center"><button type="button" class="btn btn-outline-primary btn-sm" id="installApp" hidden>⬇ 添加到桌面</button></div>
     </div>
-  </footer>
+      </footer>
 
   <button id="backToTop" class="back-to-top" aria-label="返回顶部">↑</button>
   <button id="darkModeToggle" class="dark-mode-toggle" aria-label="切换亮色/暗色模式"><span id="darkModeIcon">🌙</span></button>

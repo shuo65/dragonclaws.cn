@@ -144,6 +144,57 @@
     }, 6000);
   }
 
+  /* ---------- PWA：添加到桌面 / Service Worker ---------- */
+  var deferredInstall = null;
+
+  function pwaToast(msg) {
+    var t = document.getElementById('pwa-toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'pwa-toast';
+      t.style.cssText = 'position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:rgba(20,28,38,.92);color:#fff;padding:.6rem 1rem;border-radius:10px;font-size:.85rem;z-index:2000;max-width:86vw;text-align:center;';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    clearTimeout(t._h);
+    t._h = setTimeout(function () { t.remove(); }, 2400);
+  }
+
+  function initInstall() {
+    var btn = document.getElementById('installApp');
+    if (!btn) return;
+    var standalone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (standalone) { btn.hidden = true; return; }
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredInstall = e;
+      btn.hidden = false;
+    });
+    window.addEventListener('appinstalled', function () {
+      btn.hidden = true;
+      pwaToast('已添加到桌面');
+    });
+    btn.addEventListener('click', function () {
+      if (deferredInstall) {
+        deferredInstall.prompt();
+        deferredInstall.userChoice.finally(function () {
+          deferredInstall = null;
+          btn.hidden = true;
+        });
+      } else {
+        pwaToast('请用浏览器菜单选择「添加到桌面 / 添加到主屏幕」');
+      }
+    });
+  }
+
+  function initSW() {
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      });
+    }
+  }
+
   /* ---------- 页脚年份 ---------- */
   function initYear() {
     var el = document.querySelector('footer.site-footer .js-year, footer p.text-center.small');
@@ -155,6 +206,8 @@
     initScroll();
     initYear();
     initCounter();
+    initInstall();
+    initSW();
   }
 
   if (document.readyState === 'loading') {
