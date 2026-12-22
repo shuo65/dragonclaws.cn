@@ -184,10 +184,13 @@
       holder.style.display = 'none';
       document.body.appendChild(holder);
       const frameBg = '#F7FAFE';
+      const frameInner = 640 - 40 * 2;
+      const framePad = 40;
+      const qrSize = frameInner - framePad * 2;
       new QRCode(holder, {
         text: url,
-        width: 320,
-        height: 320,
+        width: qrSize,
+        height: qrSize,
         colorDark: '#1B2430',
         colorLight: frameBg,
         correctLevel: QRCode.CorrectLevel.M
@@ -211,7 +214,6 @@
           const frameBorder = '#E2EBF5';
 
           const kickerH = 26, titleLH = 40, pillH = 36;
-          const qrSize = 320, framePad = 26;
           const footerBrandH = 28, footerHostH = 22;
           const gap1 = 16, gap2 = 18, gap3 = 22, gap4 = 18, gap5 = 14;
 
@@ -249,7 +251,8 @@
           ctx.fillStyle = primary;
           ctx.fillText(sub, W / 2, y + pillH / 2 + 6);
           y += pillH + gap3;
-          // 二维码圆角框架
+          // 二维码圆角框架（二维码左右对称居中）
+          const qrX = pad + (frameInner - qrSize) / 2;
           ctx.fillStyle = frameBg;
           roundedRect(ctx, pad, y, W - pad * 2, frameH, 24);
           ctx.fill();
@@ -257,7 +260,7 @@
           ctx.lineWidth = 1.5;
           roundedRect(ctx, pad, y, W - pad * 2, frameH, 24);
           ctx.stroke();
-          ctx.drawImage(qr, pad + framePad, y + framePad, qrSize, qrSize);
+          ctx.drawImage(qr, qrX, y + framePad, qrSize, qrSize);
           y += frameH + gap4;
           // 品牌落款
           ctx.font = 'bold 21px sans-serif';
