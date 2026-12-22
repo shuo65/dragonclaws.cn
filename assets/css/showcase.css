@@ -192,6 +192,12 @@
   min-height: 180px;
 }
 .sc-qr-box img, .sc-qr-box canvas { max-width: 100%; height: auto; }
+.sc-qr-hint {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--muted-color);
+}
 
 /* 提示 toast */
 .sc-toast {

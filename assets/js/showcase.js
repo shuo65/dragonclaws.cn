@@ -292,6 +292,24 @@
     return clean(w.title) + '（作者：' + clean(author) + '）_' + clean(w.version || 'v1.0') + ' 龙爪中国网' + host + '.png';
   }
 
+  function envInfo() {
+    const ua = navigator.userAgent || '';
+    return {
+      wechat: /MicroMessenger/i.test(ua),
+      ios: /iP(hone|ad|od)/i.test(ua),
+      coarse: !!(window.matchMedia && matchMedia('(pointer: coarse)').matches)
+    };
+  }
+
+  function canvasFile(canvas, name) {
+    return new Promise(function (resolve) {
+      canvas.toBlob(function (blob) {
+        if (!blob) { resolve(null); return; }
+        resolve(new File([blob], name, { type: 'image/png' }));
+      }, 'image/png');
+    });
+  }
+
   function bindShare(w) {
     const shareText = w.title + '｜' + (w.tagline || '');
     const url = currentUrl();
@@ -312,6 +330,25 @@
     const qrBtn = document.getElementById('sc-qr-btn');
     const mask = document.getElementById('sc-qr-modal');
     const qrBox = document.getElementById('sc-qr-box');
+    const downloadBtn = document.getElementById('sc-qr-download');
+    const shareBtn = document.getElementById('sc-qr-share');
+    const hint = document.getElementById('sc-qr-hint');
+    const env = envInfo();
+
+    function qrHintText() {
+      if (env.wechat) return '在微信中长按二维码图片，可选择「保存到相册」或「转发给朋友」';
+      if (env.ios) return '长按二维码图片，选择「存储到相册」即可保存';
+      if (env.coarse) return '可长按图片保存到相册，或点「分享到…」转发';
+      return '';
+    }
+
+    function setupQrActions() {
+      shareBtn.hidden = !navigator.share;
+      const text = qrHintText();
+      hint.hidden = !text;
+      hint.textContent = text;
+    }
+
     qrBtn.addEventListener('click', function () {
       if (typeof QRCode === 'undefined') {
         toast('二维码加载失败，可复制链接分享');
@@ -324,6 +361,7 @@
         img.src = canvas.toDataURL('image/png');
         img.alt = '作品二维码';
         qrBox.appendChild(img);
+        setupQrActions();
         mask.classList.add('show');
       }).catch(function () {
         toast('二维码生成失败，可复制链接分享');
@@ -335,12 +373,42 @@
     mask.addEventListener('click', function (e) {
       if (e.target === mask) mask.classList.remove('show');
     });
-    document.getElementById('sc-qr-download').addEventListener('click', function () {
+
+    downloadBtn.addEventListener('click', function () {
       if (!qrCard) { toast('二维码尚未生成'); return; }
+      const dataUrl = qrCard.toDataURL('image/png');
+      // iOS Safari / 微信内浏览器不支持直接下载，长按弹层内图片保存
+      if (env.ios || env.wechat) {
+        window.open(dataUrl, '_blank');
+        hint.hidden = false;
+        hint.textContent = env.wechat
+          ? '长按上方二维码图片，可选择「保存到相册」或「转发给朋友」'
+          : '长按上方二维码图片，选择「存储到相册」即可保存';
+        return;
+      }
       const a = document.createElement('a');
-      a.href = qrCard.toDataURL('image/png');
+      a.href = dataUrl;
       a.download = qrFileName(w);
+      document.body.appendChild(a);
       a.click();
+      a.remove();
+      toast('二维码已开始保存');
+    });
+
+    shareBtn.addEventListener('click', async function () {
+      if (!qrCard) return;
+      const file = await canvasFile(qrCard, qrFileName(w));
+      try {
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: w.title, text: shareText });
+        } else if (navigator.share) {
+          await navigator.share({ title: w.title, text: shareText, url: url });
+        } else if (await copyText(url)) {
+          toast('链接已复制，可粘贴转发');
+        } else {
+          toast('当前浏览器不支持直接分享，请复制链接');
+        }
+      } catch (e) { /* 用户取消分享 */ }
     });
   }
 
