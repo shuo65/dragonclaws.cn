@@ -1,5 +1,5 @@
 /* 龙爪中国网 Service Worker：静态资源缓存优先，页面导航网络优先，离线回退首页 */
-const CACHE = 'dragonclaws-v1';
+const CACHE = 'dragonclaws-v2';
 const CORE = [
   '/',
   '/manifest.json',
@@ -41,6 +41,20 @@ self.addEventListener('fetch', function (event) {
         return resp;
       }).catch(function () {
         return caches.match(req).then(function (cached) { return cached || caches.match('/'); });
+      })
+    );
+    return;
+  }
+
+  // 数据文件（作品注册表等）：网络优先，保证版本与内容即时更新，离线时用缓存兜底
+  if (/\.json$/i.test(url.pathname)) {
+    event.respondWith(
+      fetch(req).then(function (resp) {
+        const copy = resp.clone();
+        caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+        return resp;
+      }).catch(function () {
+        return caches.match(req);
       })
     );
     return;
