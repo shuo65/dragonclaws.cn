@@ -2,20 +2,207 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>铁剑工坊 · 锻魂</title>
 <style>
-* { box-sizing: border-box; user-select: none; }
+* { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; height: 100%; overflow: hidden;
+  background: #0e0d12;
+  font-family: 'Courier New', Courier, monospace;
+}
 body {
-  margin: 0; min-height: 100vh; background: #0e0d12;
   display: flex; justify-content: center; align-items: center;
-  font-family: 'Courier New', Courier, monospace; padding: 16px;
+  padding: 8px;
 }
 .game-container {
-  width: 900px; max-width: 98vw; background: #1f202a;
+  width: 900px; max-width: 98vw; max-height: 98vh;
+  background: #1f202a;
   border-radius: 40px; box-shadow: 0 20px 40px rgba(0,0,0,0.9), inset 0 0 12px #4a4b60;
   padding: 22px 24px 28px; border: 2px solid #6a6c84;
+  overflow-y: auto;
+  position: relative;
 }
+body.boss-mode .game-container { display: none; }
+
+/* ===== 跳过按钮（右上角固定） ===== */
+.skip-corner-btn {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  background: #5a4a2a;
+  border: 2px solid #c9a86b;
+  border-radius: 40px;
+  padding: 6px 16px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: #ffeac2;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 4px 0 #2a1e10;
+  transition: 0.08s linear;
+  z-index: 50;
+  display: none;
+  white-space: nowrap;
+}
+.skip-corner-btn:hover { background: #6e5a34; }
+.skip-corner-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #2a1e10; }
+.skip-corner-btn:disabled { opacity: 0.4; pointer-events: none; }
+body.game-started .skip-corner-btn { display: block; }
+
+/* ===== Boss全屏界面 ===== */
+.boss-fullscreen {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  width: 100vw; height: 100vh;
+  background: #08080f;
+  z-index: 1000;
+  flex-direction: column;
+  overflow: hidden;
+}
+body.boss-mode .boss-fullscreen { display: flex; }
+
+.boss-canvas {
+  flex: 1;
+  position: relative;
+  background: radial-gradient(ellipse at 50% 0%, #2a1010 0%, #08080f 70%);
+  overflow: hidden;
+  min-height: 0;
+}
+
+.boss-hp-bar {
+  position: absolute;
+  top: 10px; left: 50%; transform: translateX(-50%);
+  width: 90%; max-width: 600px; height: 26px;
+  background: #1a0505; border-radius: 13px;
+  border: 2px solid #c95a5a; box-shadow: 0 0 16px #8a2a2a;
+  z-index: 10; overflow: hidden;
+}
+.boss-hp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff3030, #ff8040);
+  border-radius: 11px 0 0 11px;
+  transition: width 0.3s;
+  box-shadow: 0 0 12px #ff3030;
+}
+.boss-hp-text {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 0.75rem; color: #fff; font-weight: bold;
+  text-shadow: 0 0 6px #000, 0 0 12px #ff0000;
+  z-index: 11; white-space: nowrap;
+}
+
+.dragon-head {
+  position: absolute; top: 60px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 4.5rem;
+  filter: drop-shadow(0 0 20px #ff4a2a);
+  z-index: 5; transition: left 0.3s;
+}
+
+.player-ship {
+  position: absolute; bottom: 40px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 2.6rem;
+  filter: drop-shadow(0 0 14px #6ad0ff);
+  z-index: 6; transition: left 0.1s, bottom 0.1s;
+}
+
+.fire-ball {
+  position: absolute; font-size: 2rem;
+  filter: drop-shadow(0 0 16px #ff6600);
+  z-index: 7; pointer-events: none;
+}
+
+.warning-tip {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(200, 0, 0, 0.9);
+  color: #fff; padding: 10px 24px; border-radius: 20px;
+  font-size: 1.1rem; font-weight: bold; z-index: 20;
+  border: 2px solid #ff9c9c; text-shadow: 0 0 10px #ff0;
+  display: none; pointer-events: none;
+}
+
+.boss-stats {
+  display: flex; justify-content: center; gap: 12px;
+  flex-wrap: wrap; padding: 8px 12px;
+  background: #0e0e16; color: #e0cfb3; font-size: 0.85rem;
+  border-top: 1px solid #4a1a1a; font-weight: bold;
+  flex-shrink: 0;
+}
+.boss-stats span { background: #1a1a2a; padding: 3px 12px; border-radius: 20px; border-left: 4px solid #c95a5a; }
+.boss-stats strong { color: #f3c26b; }
+
+.joystick-area {
+  display: flex; justify-content: center; align-items: center;
+  padding: 10px 0 8px;
+  background: #0e0e16; border-top: 1px solid #4a1a1a;
+  flex-shrink: 0;
+}
+.joystick-base {
+  width: 120px; height: 120px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #2a2a3a 0%, #1a1a2a 80%);
+  border: 3px solid #6a6a8a;
+  box-shadow: inset 0 0 20px #000, 0 0 16px #4a4a6a;
+  position: relative; touch-action: none;
+}
+.joystick-stick {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #8a8aaa 0%, #5a5a7a 80%);
+  border: 2px solid #c9a86b;
+  box-shadow: 0 0 16px #8a6a3a, inset 0 0 10px #2a2a3a;
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.boss-message {
+  background: #0c0d12; padding: 10px 16px;
+  color: #e0cfb3; font-size: 0.85rem; text-align: center;
+  border-top: 1px solid #4a1a1a;
+  min-height: 40px; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.sword-pick-overlay {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.9); z-index: 30;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 16px;
+}
+.sword-pick-title {
+  color: #f3c26b; font-size: 1rem; margin-bottom: 14px;
+  text-align: center; letter-spacing: 1px;
+}
+.sword-pick-list {
+  display: flex; gap: 10px; flex-wrap: wrap;
+  justify-content: center; max-height: 70vh; overflow-y: auto; padding: 6px;
+}
+.sword-pick-card {
+  background: #1a1a2a; border: 2px solid #6a6a8a;
+  border-radius: 14px; padding: 10px 14px; text-align: center;
+  cursor: pointer; transition: 0.1s; min-width: 100px;
+}
+.sword-pick-card:hover {
+  border-color: #f3c26b; box-shadow: 0 0 18px #d9a343; transform: scale(1.05);
+}
+.sword-pick-card .sp-icon { font-size: 2rem; }
+.sword-pick-card .sp-lv { color: #e0cfb3; font-size: 0.8rem; margin-top: 4px; }
+.sword-pick-card .sp-dmg { color: #ff9c9c; font-size: 0.8rem; font-weight: bold; }
+
+.boss-victory {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.94); z-index: 40;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 24px;
+}
+.boss-victory h2 { color: #f3c26b; font-size: 1.6rem; margin: 0 0 14px; text-shadow: 0 0 20px #ffd966; }
+.boss-victory p { color: #e0cfb3; font-size: 0.95rem; margin: 5px 0; text-align: center; line-height: 1.6; }
+
+/* ===== 工坊界面样式 ===== */
 .intro-screen {
   background: #0b0b10; border-radius: 28px; padding: 36px 32px;
   border: 1px solid #7a7a9a; box-shadow: inset 0 0 24px #000;
@@ -37,6 +224,7 @@ body {
   border: 1px solid #8a8ca8; margin-bottom: 16px; color: #e4d9c5;
   font-weight: bold; font-size: 1.0rem; box-shadow: inset 0 0 12px #010101;
   flex-wrap: wrap; gap: 8px;
+  padding-right: 120px;
 }
 .badge { background: #2b2d3c; padding: 4px 14px; border-radius: 40px; letter-spacing: 1px; }
 .badge.day { border-left: 6px solid #b89b6b; }
@@ -44,7 +232,6 @@ body {
 .badge.total { border-left: 6px solid #8a6bc9; }
 .badge.swords { border-left: 6px solid #6da58a; }
 
-/* 展示架 */
 .display-shelf {
   background: #14131c; border-radius: 24px; padding: 12px 18px;
   border: 1px solid #8a6bc9; box-shadow: inset 0 0 18px #0a0812;
@@ -77,7 +264,6 @@ body {
 }
 .shelf-item .shelf-remove:hover { background: #8a4a4a; }
 
-/* 符文背包 */
 .rune-bag {
   background: #121822; border-radius: 24px; padding: 12px 18px;
   border: 1px solid #3a6a8a; box-shadow: inset 0 0 18px #08101a;
@@ -208,7 +394,6 @@ body {
 }
 .submit-info strong { color: #6dff9c; }
 
-/* 抽奖页面 */
 .gacha-page {
   display: none; background: #0c0d14; border-radius: 32px; padding: 22px 28px 28px;
   border: 2px solid #c9a86b; box-shadow: inset 0 0 30px #000, 0 0 30px #4a3a1a;
@@ -280,235 +465,18 @@ body {
 }
 .rune-active-bar strong { color: #6dff9c; }
 
-/* 巨龙Boss战 */
-.boss-screen {
-  display: none;
-  background: #08080f;
-  border-radius: 32px;
-  padding: 0;
-  border: 2px solid #8a2a2a;
-  box-shadow: inset 0 0 60px #1a0000, 0 0 30px #4a1a1a;
-  margin: 10px 0 16px;
-  position: relative;
-  overflow: hidden;
-}
-.boss-screen.active { display: block; }
-
-.boss-canvas {
-  width: 100%;
-  height: 520px;
-  position: relative;
-  background: radial-gradient(ellipse at 50% 0%, #2a1010 0%, #08080f 70%);
+.bottom-actions {
+  display: flex; gap: 16px; justify-content: center;
+  margin: 10px 0; flex-wrap: wrap;
 }
 
-.boss-hp-bar {
-  position: absolute;
-  top: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 88%;
-  height: 28px;
-  background: #1a0505;
-  border-radius: 14px;
-  border: 2px solid #c95a5a;
-  box-shadow: 0 0 16px #8a2a2a;
-  z-index: 10;
-  overflow: hidden;
-}
-.boss-hp-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #ff3030, #ff8040);
-  border-radius: 12px 0 0 12px;
-  transition: width 0.3s;
-  box-shadow: 0 0 12px #ff3030;
-}
-.boss-hp-text {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 0.85rem;
-  color: #fff;
-  font-weight: bold;
-  text-shadow: 0 0 6px #000, 0 0 12px #ff0000;
-  z-index: 11;
-  white-space: nowrap;
-}
-
-.dragon-head {
-  position: absolute;
-  top: 60px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 5rem;
-  filter: drop-shadow(0 0 20px #ff4a2a);
-  z-index: 5;
-  transition: left 0.3s;
-}
-
-.player-ship {
-  position: absolute;
-  bottom: 40px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 3rem;
-  filter: drop-shadow(0 0 14px #6ad0ff);
-  z-index: 6;
-  transition: left 0.1s, bottom 0.1s;
-}
-
-.fire-ball {
-  position: absolute;
-  font-size: 2.2rem;
-  filter: drop-shadow(0 0 16px #ff6600);
-  z-index: 7;
-  pointer-events: none;
-}
-
-.warning-tip {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: rgba(200, 0, 0, 0.85);
-  color: #fff;
-  padding: 10px 24px;
-  border-radius: 20px;
-  font-size: 1.2rem;
-  font-weight: bold;
-  z-index: 20;
-  border: 2px solid #ff9c9c;
-  text-shadow: 0 0 10px #ff0;
-  display: none;
-  pointer-events: none;
-}
-
-.boss-controls {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  padding: 12px 16px 16px;
-  background: #0e0e16;
-  border-top: 1px solid #4a1a1a;
-  flex-wrap: wrap;
-}
-
-.ctrl-btn {
-  background: #2a2a3a;
-  border: 2px solid #6a6a8a;
-  border-radius: 18px;
-  padding: 10px 24px;
-  font-size: 1.3rem;
-  color: #efe7d8;
-  cursor: pointer;
-  font-family: inherit;
-  font-weight: bold;
-  box-shadow: 0 6px 0 #14141e;
-  transition: 0.08s;
-  min-width: 70px;
-  text-align: center;
-}
-.ctrl-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #14141e; }
-.ctrl-btn:disabled { opacity: 0.4; pointer-events: none; }
-
-.boss-stats {
-  display: flex;
-  justify-content: center;
-  gap: 18px;
-  flex-wrap: wrap;
-  padding: 10px 16px;
-  background: #0e0e16;
-  color: #e0cfb3;
-  font-size: 0.95rem;
-  border-top: 1px solid #4a1a1a;
-  font-weight: bold;
-}
-.boss-stats span { background: #1a1a2a; padding: 4px 14px; border-radius: 30px; border-left: 4px solid #c95a5a; }
-.boss-stats strong { color: #f3c26b; }
-
-.boss-message {
-  background: #0c0d12;
-  border-radius: 0 0 30px 30px;
-  padding: 12px 20px;
-  color: #e0cfb3;
-  font-size: 0.95rem;
-  text-align: center;
-  border-top: 1px solid #4a1a1a;
-  min-height: 46px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.sword-pick-overlay {
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0,0,0,0.88);
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  border-radius: 30px;
-}
-.sword-pick-title {
-  color: #f3c26b;
-  font-size: 1.2rem;
-  margin-bottom: 18px;
-  text-align: center;
-  letter-spacing: 1px;
-}
-.sword-pick-list {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-  justify-content: center;
-  max-height: 360px;
-  overflow-y: auto;
-  padding: 8px;
-}
-.sword-pick-card {
-  background: #1a1a2a;
-  border: 2px solid #6a6a8a;
-  border-radius: 18px;
-  padding: 12px 18px;
-  text-align: center;
-  cursor: pointer;
-  transition: 0.1s;
-  min-width: 120px;
-}
-.sword-pick-card:hover {
-  border-color: #f3c26b;
-  box-shadow: 0 0 18px #d9a343;
-  transform: scale(1.05);
-}
-.sword-pick-card .sp-icon { font-size: 2.4rem; }
-.sword-pick-card .sp-lv { color: #e0cfb3; font-size: 0.85rem; margin-top: 4px; }
-.sword-pick-card .sp-dmg { color: #ff9c9c; font-size: 0.85rem; font-weight: bold; }
-
-.boss-victory {
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0,0,0,0.92);
-  z-index: 40;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border-radius: 30px;
-  padding: 30px;
-}
-.boss-victory h2 { color: #f3c26b; font-size: 2rem; margin: 0 0 16px; text-shadow: 0 0 20px #ffd966; }
-.boss-victory p { color: #e0cfb3; font-size: 1.1rem; margin: 6px 0; text-align: center; line-height: 1.6; }
-
-/* 移动端：开场规则较长，把「开始锻造」固定在底部，避免要滚到底才能开局 */
+/* 移动端：开场规则较长，规则区内部滚动，开始按钮固定底部且不压正文 */
 @media (max-width: 640px) {
   .intro-screen {
-    max-height: calc(100vh - 150px);
+    max-height: calc(100vh - 190px);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    padding-bottom: 28px;
+    padding-bottom: 26px;
   }
   .intro-screen button#startBtn {
     position: fixed; left: 50%; bottom: 18px; margin-top: 0;
@@ -525,26 +493,39 @@ body {
     <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="铁剑工坊 · 锻魂">
-    <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 </head>
 <body>
-<button id="gameInstallBtn" style="position:fixed;top:12px;right:12px;z-index:60;background:rgba(18,20,30,.88);color:#fff;border:1px solid #6a6c88;border-radius:20px;padding:6px 12px;font-size:.78rem;cursor:pointer;display:none;">➕ 添加到桌面</button>
+
+<div id="gameInstallBtn" style="display:none;position:fixed;right:14px;bottom:16px;z-index:9999;
+  background:#c9a86b;color:#241a0e;border:2px solid #f5e8d2;border-radius:999px;
+  padding:10px 18px;font-family:inherit;font-size:0.9rem;font-weight:bold;
+  box-shadow:0 6px 18px rgba(0,0,0,.55);cursor:pointer;">📲 添加到桌面</div>
 <script>
 (function(){
-  var deferred=null;
-  var btn=document.getElementById('gameInstallBtn');
-  if(!btn) return;
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;btn.style.display='';});
-  window.addEventListener('appinstalled',function(){btn.style.display='none';});
-  btn.addEventListener('click',function(){
-    if(deferred){deferred.prompt();deferred=null;}
-    else{alert('请用浏览器菜单选择「添加到主屏幕」即可一键运行。');}
+  var btn = document.getElementById('gameInstallBtn');
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault(); deferred = e;
+    btn.style.display = 'block';
   });
+  btn.addEventListener('click', function(){
+    if(deferred){ deferred.prompt(); deferred = null; btn.style.display='none'; }
+    else { alert('请用浏览器菜单里的「添加到主屏幕 / 安装应用」把游戏装到桌面。'); }
+  });
+  window.addEventListener('appinstalled', function(){ btn.style.display='none'; });
 })();
 </script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){
+  navigator.serviceWorker.register('/sw.js').catch(function(){});});}
+</script>
 
-<div class="game-container">
+<div class="game-container" id="gameContainer">
+  <!-- 右上角跳过按钮 -->
+  <button class="skip-corner-btn" id="skipBtn">⏭️ 跳过今天</button>
+
   <div class="intro-screen" id="introScreen">
     <p>🌑 <span class="monster">「你……醒了。」</span></p>
     <p>阴冷工坊里，铁砧尚有余温。披鳞怪物把你抓到这儿，低沉说道：</p>
@@ -552,7 +533,8 @@ body {
     <p>⚔️ <b>锻造规则：</b>第一次必定成功。此后每次锤打失败率 +2.5%，失败则剑碎消失。每把剑独立计算，<b>非入神期间累计成功锻造每满 7 次触发「入神」</b>——5 秒内该剑必定成功；入神结束后该剑失败率降为原来的 1/5。入神期间每次锻造需等待 0.7 秒。</p>
     <p>🎰 <b>兑换抽奖：</b>每把剑可以消耗它进行一次抽奖，随机获得三枚符文供你选择一枚。符文可存入背包，锻造时激活使用。</p>
     <p>🏆 <b>展示架：</b>锻造出满意的剑可以放上展示架永久保留，也可以随时取下。</p>
-    <p>🐉 <b>终极挑战：</b>坚持 15 天后，一条巨龙将出现在你面前！选择一把最强的剑，操控角色躲避龙息、靠近龙头攻击，击败 10 亿血量的巨龙才能获得真正的自由！</p>
+    <p>🐉 <b>终极挑战：</b>坚持 15 天后，一条巨龙将出现在你面前！用虚拟摇杆操控角色躲避龙息、靠近龙头攻击，击败 10 亿血量的巨龙才能获得真正的自由！</p>
+    <p>⏭️ <b>跳过：</b>右上角有「跳过今天」按钮，可放弃当日直接进入下一天（按失败处理）。</p>
     <button id="startBtn">开始锻造</button>
   </div>
 
@@ -618,41 +600,8 @@ body {
       </div>
     </div>
 
-    <!-- 巨龙Boss战 -->
-    <div class="boss-screen" id="bossScreen">
-      <div class="boss-canvas" id="bossCanvas">
-        <div class="boss-hp-bar">
-          <div class="boss-hp-fill" id="bossHpFill" style="width:100%;"></div>
-          <div class="boss-hp-text" id="bossHpText">🐉 巨龙 1,000,000,000 / 1,000,000,000</div>
-        </div>
-        <div class="dragon-head" id="dragonHead">🐉</div>
-        <div class="player-ship" id="playerShip">⚔️</div>
-        <div class="warning-tip" id="warningTip">⚠️ 龙息来袭！快躲开！</div>
-        <div class="sword-pick-overlay" id="swordPickOverlay">
-          <div class="sword-pick-title">选择一把剑迎战巨龙</div>
-          <div class="sword-pick-list" id="swordPickList"></div>
-        </div>
-        <div class="boss-victory" id="bossVictory" style="display:none;">
-          <h2>🎉 巨龙倒下了！</h2>
-          <p id="victoryText"></p>
-        </div>
-      </div>
-      <div class="boss-stats">
-        <span>❤️ 生命: <strong id="bossLives">5</strong></span>
-        <span>⚔️ 伤害: <strong id="bossDamage">0</strong></span>
-        <span>⏱️ 龙息倒计时: <strong id="fireCountdown">10.0</strong>s</span>
-      </div>
-      <div class="boss-controls">
-        <button class="ctrl-btn" id="ctrlUp">▲</button>
-        <button class="ctrl-btn" id="ctrlLeft">◀</button>
-        <button class="ctrl-btn" id="ctrlDown">▼</button>
-        <button class="ctrl-btn" id="ctrlRight">▶</button>
-      </div>
-      <div class="boss-message" id="bossMessage">靠近龙头进行攻击！每0.7秒造成一次伤害。</div>
-    </div>
-
     <div class="submit-info" id="submitInfo">勾选要上交的铁剑（含展示架上的剑），总价值需达到 <strong id="quotaHint">100</strong> 元</div>
-    <div style="display:flex; gap:16px; justify-content:center; margin:10px 0; flex-wrap:wrap;">
+    <div class="bottom-actions">
       <button class="btn btn-submit" id="submitBtn" disabled>📤 确认上交</button>
     </div>
 
@@ -660,19 +609,48 @@ body {
   </div>
 </div>
 
+<!-- Boss战全屏独立界面 -->
+<div class="boss-fullscreen" id="bossFullscreen">
+  <div class="boss-canvas" id="bossCanvas">
+    <div class="boss-hp-bar">
+      <div class="boss-hp-fill" id="bossHpFill" style="width:100%;"></div>
+      <div class="boss-hp-text" id="bossHpText">🐉 巨龙 1,000,000,000 / 1,000,000,000</div>
+    </div>
+    <div class="dragon-head" id="dragonHead">🐉</div>
+    <div class="player-ship" id="playerShip">⚔️</div>
+    <div class="warning-tip" id="warningTip">⚠️ 龙息来袭！快躲开！</div>
+    <div class="sword-pick-overlay" id="swordPickOverlay">
+      <div class="sword-pick-title">选择一把剑迎战巨龙</div>
+      <div class="sword-pick-list" id="swordPickList"></div>
+    </div>
+    <div class="boss-victory" id="bossVictory" style="display:none;">
+      <h2>🎉 巨龙倒下了！</h2>
+      <p id="victoryText"></p>
+    </div>
+  </div>
+  <div class="boss-stats">
+    <span>❤️ 生命: <strong id="bossLives">5</strong></span>
+    <span>⚔️ 伤害: <strong id="bossDamage">0</strong></span>
+    <span>⏱️ 龙息倒计时: <strong id="fireCountdown">10.0</strong>s</span>
+  </div>
+  <div class="joystick-area">
+    <div class="joystick-base" id="joystickBase">
+      <div class="joystick-stick" id="joystickStick"></div>
+    </div>
+  </div>
+  <div class="boss-message" id="bossMessage">靠近龙头进行攻击！每0.7秒造成一次伤害。</div>
+</div>
+
 <script>
 (function(){
-  // ===== 符文定义 =====
   const RUNE_TYPES = [
     { id: 'value_up', name: '价值增幅', icon: '💎', desc: '永久升级价值+30%', color: '#6ad0ff' },
     { id: 'fail_down', name: '淬火精华', icon: '🧊', desc: '失败率-1%', color: '#6ad0ff' },
-    { id: 'divine_up', name: '入神共鸣', icon: '✨', desc: '入神触发间隔-1次', color: '#ffd966' },
     { id: 'lucky', name: '幸运符文', icon: '🍀', desc: '本次锻造失败率减半', color: '#6dff9c' },
     { id: 'double', name: '双倍价值', icon: '💰', desc: '本次升级价值×2', color: '#f3c26b' },
     { id: 'free_divine', name: '入神之种', icon: '🌈', desc: '立即触发一次入神', color: '#ff9cff' },
   ];
 
-  // ===== 状态 =====
   let day = 1;
   let quota = 100;
   let forgeStates = [];
@@ -680,55 +658,46 @@ body {
   let runeBag = [];
   let nextRuneId = 1;
   let nextShelfId = 1;
-
-  // 永久价值增幅（符文效果）
   let permanentValueBonus = 0;
-
   let selectedSlot = -1;
   let isInDetail = false;
   let activeRune = null;
-
   let consecutiveFailDays = 0;
   let penaltyOffset = 0;
-
   let divineActive = false;
   let divineSlot = -1;
   let divineSecondsLeft = 0;
   let divineTimer = null;
-
   let forgeCooldown = false;
   let cooldownTimer = null;
-
   let gameOver = false;
   let gameWin = false;
-
   let gachaSword = null;
   let gachaSpinning = false;
   let gachaResults = [];
   let gachaChosen = false;
 
-  // Boss战状态
   let bossActive = false;
   let bossHp = 1000000000;
   let bossMaxHp = 1000000000;
   let playerLives = 5;
-  let playerX = 50;  // 百分比
-  let playerY = 70;  // 百分比
-  let dragonX = 50;  // 百分比
-  let dragonY = 20;  // 百分比
+  let playerX = 50;
+  let playerY = 70;
+  let dragonX = 50;
+  let dragonY = 20;
   let selectedBossSword = null;
   let bossDamage = 0;
   let fireTimer = null;
   let fireCountdown = 10;
-  let fireInterval = null;
   let attackTimer = null;
   let fireBalls = [];
   let bossMoveTimer = null;
 
-  // DOM
+  const body = document.body;
   const introScreen = document.getElementById('introScreen');
   const gamePanel = document.getElementById('gamePanel');
   const startBtn = document.getElementById('startBtn');
+  const skipBtn = document.getElementById('skipBtn');
   const dayDisplay = document.getElementById('dayDisplay');
   const quotaValue = document.getElementById('quotaValue');
   const totalValueSpan = document.getElementById('totalValue');
@@ -761,7 +730,7 @@ body {
   const runeChoice = document.getElementById('runeChoice');
   const gachaBackBtn = document.getElementById('gachaBackBtn');
 
-  const bossScreen = document.getElementById('bossScreen');
+  const bossFullscreen = document.getElementById('bossFullscreen');
   const bossCanvas = document.getElementById('bossCanvas');
   const bossHpFill = document.getElementById('bossHpFill');
   const bossHpText = document.getElementById('bossHpText');
@@ -776,12 +745,9 @@ body {
   const bossDamageSpan = document.getElementById('bossDamage');
   const fireCountdownSpan = document.getElementById('fireCountdown');
   const bossMessage = document.getElementById('bossMessage');
-  const ctrlUp = document.getElementById('ctrlUp');
-  const ctrlLeft = document.getElementById('ctrlLeft');
-  const ctrlDown = document.getElementById('ctrlDown');
-  const ctrlRight = document.getElementById('ctrlRight');
+  const joystickBase = document.getElementById('joystickBase');
+  const joystickStick = document.getElementById('joystickStick');
 
-  // ===== 工具 =====
   function setMessage(msg, warn=false, holy=false){
     messageBox.textContent = msg;
     messageBox.classList.remove('red-warning','holy-message');
@@ -1151,8 +1117,10 @@ body {
 
     if(gameOver || gameWin){
       submitBtn.disabled = true;
+      skipBtn.disabled = true;
     } else {
       submitBtn.disabled = getCheckedTotalValue() < quota;
+      skipBtn.disabled = false;
     }
     renderShelf();
     renderRuneBag();
@@ -1397,6 +1365,26 @@ body {
     return false;
   }
 
+  function skipDay(){
+    if(gameOver || gameWin) return;
+    if(bossActive) return;
+
+    consecutiveFailDays++;
+    penaltyOffset = Math.min(3, penaltyOffset + 1);
+
+    if(consecutiveFailDays >= 3){
+      gameOver = true;
+      updateTopBar();
+      stopDivine();
+      backToSelector();
+      setMessage('💀 连续三天未交足价值……怪物把你做成了剑柄装饰。游戏结束。', true);
+      return;
+    }
+
+    setMessage(`⏭️ 你跳过了第 ${day} 天。明天怪物会少给你一把铁剑。(连续失败 ${consecutiveFailDays}/3)`, true);
+    advanceDay();
+  }
+
   function submitValue(){
     if(gameOver || gameWin) return;
 
@@ -1485,12 +1473,12 @@ body {
     backToSelector();
     forgeDetail.classList.remove('active');
     gachaPage.classList.remove('active');
-    bossScreen.classList.remove('active');
+    body.classList.remove('boss-mode');
+    bossFullscreen.style.display = 'none';
 
     setMessage('怪物又给了你三把铁剑。这次小心点。', false);
   }
 
-  // ===== 抽奖系统 =====
   function startGachaFromWorkshop(slotIdx){
     if(gameOver || gameWin) return;
     const s = forgeStates[slotIdx];
@@ -1646,15 +1634,12 @@ body {
   lever.addEventListener('click', pullLever);
   gachaBackBtn.addEventListener('click', closeGachaPage);
 
-  // ===== Boss战 =====
   function startBossBattle(){
-    // 关闭其他界面
     forgeDetail.classList.remove('active');
     gachaPage.classList.remove('active');
     isInDetail = false;
     selectedSlot = -1;
 
-    // 收集所有可用的剑
     const allSwords = [];
     forgeStates.forEach((s, idx) => {
       if(s.available){
@@ -1670,8 +1655,8 @@ body {
       return;
     }
 
-    // 显示选剑界面
-    bossScreen.classList.add('active');
+    body.classList.add('boss-mode');
+    bossFullscreen.style.display = 'flex';
     swordPickOverlay.style.display = 'flex';
     bossVictory.style.display = 'none';
     swordPickList.innerHTML = '';
@@ -1707,7 +1692,6 @@ body {
       swordPickList.appendChild(card);
     });
 
-    // 重置Boss状态
     bossHp = bossMaxHp;
     playerLives = 5;
     playerX = 50;
@@ -1716,7 +1700,6 @@ body {
     dragonY = 20;
     fireBalls = [];
 
-    // 重置显示
     updateBossUI();
     dragonHead.style.left = dragonX + '%';
     playerShip.style.left = playerX + '%';
@@ -1731,13 +1714,10 @@ body {
     fireCountdown = 10;
     fireCountdownSpan.textContent = '10.0';
 
-    // 清除之前的定时器
     if(fireTimer) clearInterval(fireTimer);
-    if(fireInterval) clearInterval(fireInterval);
     if(attackTimer) clearInterval(attackTimer);
     if(bossMoveTimer) clearInterval(bossMoveTimer);
 
-    // 龙息倒计时
     fireTimer = setInterval(() => {
       if(!bossActive) return;
       fireCountdown -= 0.1;
@@ -1748,7 +1728,6 @@ body {
       fireCountdownSpan.textContent = fireCountdown.toFixed(1);
     }, 100);
 
-    // 每0.7秒攻击
     attackTimer = setInterval(() => {
       if(!bossActive) return;
       if(isNearDragon()){
@@ -1760,7 +1739,6 @@ body {
       }
     }, 700);
 
-    // 龙移动
     bossMoveTimer = setInterval(() => {
       if(!bossActive) return;
       dragonX = 20 + Math.random() * 60;
@@ -1772,7 +1750,6 @@ body {
   }
 
   function isNearDragon(){
-    // 玩家和龙头的距离
     const dx = playerX - dragonX;
     const dy = playerY - dragonY;
     const dist = Math.sqrt(dx*dx + dy*dy);
@@ -1787,7 +1764,6 @@ body {
   }
 
   function dragonFireAttack(){
-    // 显示警告提示
     warningTip.style.display = 'block';
     setBossMessage('⚠️ 龙息来袭！快躲开！', true);
 
@@ -1795,7 +1771,6 @@ body {
       warningTip.style.display = 'none';
     }, 800);
 
-    // 发射火焰弹，朝向玩家当前位置
     const fb = {
       x: dragonX,
       y: dragonY + 5,
@@ -1804,7 +1779,6 @@ body {
       speed: 1.2,
       life: 50
     };
-    // 计算方向
     const dx = fb.targetX - fb.x;
     const dy = fb.targetY - fb.y;
     const dist = Math.sqrt(dx*dx + dy*dy) || 1;
@@ -1812,7 +1786,6 @@ body {
     fb.vy = (dy / dist) * fb.speed;
     fireBalls.push(fb);
 
-    // 创建火焰元素
     const fireEl = document.createElement('div');
     fireEl.className = 'fire-ball';
     fireEl.textContent = '🔥';
@@ -1821,7 +1794,6 @@ body {
     bossCanvas.appendChild(fireEl);
     fb.el = fireEl;
 
-    // 动画循环移动火焰
     const moveInterval = setInterval(() => {
       if(!bossActive || fb.life <= 0){
         clearInterval(moveInterval);
@@ -1838,11 +1810,9 @@ body {
         fb.el.style.top = fb.y + '%';
       }
 
-      // 检查是否击中玩家
       const dx = fb.x - playerX;
       const dy = fb.y - playerY;
       if(Math.sqrt(dx*dx + dy*dy) < 8){
-        // 击中
         playerLives--;
         bossLives.textContent = playerLives;
         clearInterval(moveInterval);
@@ -1856,7 +1826,6 @@ body {
         return;
       }
 
-      // 超出边界
       if(fb.x < -10 || fb.x > 110 || fb.y < -10 || fb.y > 110){
         clearInterval(moveInterval);
         if(fb.el && fb.el.parentNode) fb.el.parentNode.removeChild(fb.el);
@@ -1869,11 +1838,9 @@ body {
   function bossVictoryHandler(){
     bossActive = false;
     if(fireTimer) clearInterval(fireTimer);
-    if(fireInterval) clearInterval(fireInterval);
     if(attackTimer) clearInterval(attackTimer);
     if(bossMoveTimer) clearInterval(bossMoveTimer);
 
-    // 清除所有火焰
     fireBalls.forEach(fb => {
       if(fb.el && fb.el.parentNode) fb.el.parentNode.removeChild(fb.el);
     });
@@ -1888,7 +1855,6 @@ body {
   function bossDefeatHandler(){
     bossActive = false;
     if(fireTimer) clearInterval(fireTimer);
-    if(fireInterval) clearInterval(fireInterval);
     if(attackTimer) clearInterval(attackTimer);
     if(bossMoveTimer) clearInterval(bossMoveTimer);
 
@@ -1902,30 +1868,80 @@ body {
     setMessage('💀 你被巨龙击败了……游戏结束。', true);
   }
 
-  // 移动控制
-  function movePlayer(dx, dy){
-    if(!bossActive) return;
-    playerX = Math.max(5, Math.min(95, playerX + dx));
-    playerY = Math.max(35, Math.min(90, playerY + dy));
-    playerShip.style.left = playerX + '%';
-    playerShip.style.bottom = (100 - playerY) + '%';
+  let joystickActive = false;
+  let joystickCenterX = 0;
+  let joystickCenterY = 0;
+  let joystickMaxDist = 36;
+
+  function updateJoystickStick(dx, dy){
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if(dist > joystickMaxDist){
+      dx = (dx / dist) * joystickMaxDist;
+      dy = (dy / dist) * joystickMaxDist;
+    }
+    joystickStick.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
   }
 
-  ctrlUp.addEventListener('click', () => movePlayer(0, -5));
-  ctrlDown.addEventListener('click', () => movePlayer(0, 5));
-  ctrlLeft.addEventListener('click', () => movePlayer(-5, 0));
-  ctrlRight.addEventListener('click', () => movePlayer(5, 0));
+  function resetJoystick(){
+    joystickStick.style.transform = 'translate(-50%, -50%)';
+  }
 
-  // ===== 事件 =====
+  joystickBase.addEventListener('pointerdown', (e) => {
+    if(!bossActive) return;
+    e.preventDefault();
+    joystickActive = true;
+    const rect = joystickBase.getBoundingClientRect();
+    joystickCenterX = rect.left + rect.width / 2;
+    joystickCenterY = rect.top + rect.height / 2;
+    joystickBase.setPointerCapture(e.pointerId);
+    handleJoystickMove(e);
+  });
+
+  joystickBase.addEventListener('pointermove', (e) => {
+    if(!joystickActive) return;
+    e.preventDefault();
+    handleJoystickMove(e);
+  });
+
+  joystickBase.addEventListener('pointerup', (e) => {
+    joystickActive = false;
+    resetJoystick();
+  });
+
+  joystickBase.addEventListener('pointercancel', (e) => {
+    joystickActive = false;
+    resetJoystick();
+  });
+
+  function handleJoystickMove(e){
+    if(!bossActive) return;
+    const dx = e.clientX - joystickCenterX;
+    const dy = e.clientY - joystickCenterY;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if(dist > 0){
+      const normX = dx / Math.max(dist, 1);
+      const normY = dy / Math.max(dist, 1);
+      const moveX = normX * 1.5;
+      const moveY = normY * 1.5;
+      playerX = Math.max(5, Math.min(95, playerX + moveX));
+      playerY = Math.max(35, Math.min(90, playerY + moveY));
+      playerShip.style.left = playerX + '%';
+      playerShip.style.bottom = (100 - playerY) + '%';
+    }
+    updateJoystickStick(dx, dy);
+  }
+
   startBtn.addEventListener('click', ()=>{
     introScreen.style.display = 'none';
     gamePanel.style.display = 'block';
+    body.classList.add('game-started');
     restartGame();
   });
 
   forgeHitBtn.addEventListener('click', performForgeHit);
   backBtn.addEventListener('click', backToSelector);
   submitBtn.addEventListener('click', submitValue);
+  skipBtn.addEventListener('click', skipDay);
 
   gamePanel.style.display = 'none';
 })();
