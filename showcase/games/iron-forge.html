@@ -204,10 +204,12 @@ body.boss-mode .boss-fullscreen { display: flex; }
 
 /* ===== 工坊界面样式 ===== */
 .intro-screen {
+  display: flex; flex-direction: column;
   background: #0b0b10; border-radius: 28px; padding: 36px 32px;
   border: 1px solid #7a7a9a; box-shadow: inset 0 0 24px #000;
   color: #d9d0be; font-size: 1.05rem; line-height: 1.65;
 }
+.intro-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 2px; }
 .intro-screen .monster { color: #f26b6b; font-weight: bold; text-shadow: 0 0 10px #a52222; }
 .intro-screen button {
   background: #4e3e2e; border: 2px solid #c9a86b; color: #f5e8d2;
@@ -470,22 +472,26 @@ body.boss-mode .boss-fullscreen { display: flex; }
   margin: 10px 0; flex-wrap: wrap;
 }
 
-/* 移动端：开场规则较长，规则区内部滚动，开始按钮固定底部且不压正文 */
-@media (max-width: 640px) {
+/* 移动端：正文区自身滚动，开始按钮按正常流排在下方，避免被浏览器工具栏/安全区遮挡 */
+@media (max-width: 640px), (max-height: 600px) {
   .intro-screen {
-    max-height: calc(100vh - 190px);
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 26px;
+    max-height: calc(100vh - 34px);
+    max-height: calc(100dvh - 34px);
+    padding: 20px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  .intro-scroll {
+    max-height: calc(100vh - 200px); max-height: calc(100dvh - 200px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 16px), transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 16px), transparent 100%);
   }
   .intro-screen button#startBtn {
-    position: fixed; left: 50%; bottom: 18px; margin-top: 0;
-    transform: translateX(-50%); z-index: 55;
+    position: static; left: auto; bottom: auto; transform: none;
+    display: block; margin: 14px auto 0; flex: 0 0 auto;
     font-size: 1.15rem; padding: 12px 34px;
     background: #4e3e2e; border: 2px solid #c9a86b; color: #f5e8d2;
     box-shadow: 0 6px 0 #2a1f16, 0 8px 24px rgba(0,0,0,.7);
   }
-  .intro-screen button#startBtn:active { transform: translateX(-50%) translateY(4px); box-shadow: 0 2px 0 #2a1f16; }
+  .intro-screen button#startBtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #2a1f16; }
 }
 </style>
     <link rel="icon" href="/assets/img/icon-192.png">
@@ -527,6 +533,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){
   <button class="skip-corner-btn" id="skipBtn">⏭️ 跳过今天</button>
 
   <div class="intro-screen" id="introScreen">
+      <div class="intro-scroll">
     <p>🌑 <span class="monster">「你……醒了。」</span></p>
     <p>阴冷工坊里，铁砧尚有余温。披鳞怪物把你抓到这儿，低沉说道：</p>
     <p><span class="monster">“每天给你三把普通铁剑。每把剑可以无限锻造，等级无上限，价值随之暴涨。每天必须上交足够<b>总价值</b>的武器——第一天 100 元，之后每天翻倍。”</span></p>
@@ -535,7 +542,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){
     <p>🏆 <b>展示架：</b>锻造出满意的剑可以放上展示架永久保留，也可以随时取下。</p>
     <p>🐉 <b>终极挑战：</b>坚持 15 天后，一条巨龙将出现在你面前！用虚拟摇杆操控角色躲避龙息、靠近龙头攻击，击败 10 亿血量的巨龙才能获得真正的自由！</p>
     <p>⏭️ <b>跳过：</b>右上角有「跳过今天」按钮，可放弃当日直接进入下一天（按失败处理）。</p>
-    <button id="startBtn">开始锻造</button>
+      </div>
+      <button id="startBtn">开始锻造</button>
   </div>
 
   <div class="game-panel" id="gamePanel">
